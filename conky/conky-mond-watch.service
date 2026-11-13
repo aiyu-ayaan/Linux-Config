@@ -1,0 +1,13 @@
+[Unit]
+Description=Restart Conky Mond on Screen Unlock
+PartOf=graphical-session.target
+After=graphical-session.target conky-mond.service
+
+[Service]
+Type=simple
+ExecStart=/home/aiyu/.config/conky/watch-unlock.sh
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Conky Mond Wallpaper Widget
+Exec=systemctl --user start conky-mond.service
+Hidden=false
+NoDisplay=false
+X-GNOME-Autostart-enabled=true
+StartupNotify=false
+Terminal=false
