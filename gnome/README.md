@@ -94,7 +94,8 @@ with ~450 ms DDC sleeps, so the slider lagged and jumped. **On Wayland, log out 
 - Undo: `gnome-extensions disable display-brightness@aiyu.local` (or `audio-output-switcher@aiyu.local`).
 
 ## tty (local extension)
-Added on 2026-12-09, replacing `material-you@aiyu.local` (Android Material 3 look) and the Mac-style genie and dock.
+Added on 2026-12-09, replacing `material-you@aiyu.local` (Android Material 3 look). The dock (dash-to-dock, #307) and
+the magic-lamp minimise animation (#3740) stay: `apply.sh` installs and enables both.
 The goal: one terminal-style, keyboard-driven desktop instead of stock GNOME with Mac and Windows parts attached.
 Restart the shell once after `apply.sh` (`Alt+F2`, `r`, Enter on X11). Code: `extensions/tty@aiyu.local/`.
 
@@ -129,8 +130,7 @@ left / right, `Super+J` / `Super+K` cycle windows of the workspace, `Super+/` op
 
 **Tests**: `node gnome/extensions/tty@aiyu.local/test.mjs` checks the pure helpers in `util.js` and that `shortcut.md` parses.
 
-**Undo**: `gnome-extensions disable tty@aiyu.local`, then re-enable whatever you want back, for example
-`gnome-extensions enable dash-to-dock@micxgx.gmail.com`.
+**Undo**: `gnome-extensions disable tty@aiyu.local`.
 
 ## Multi-monitor placement (local extension + login screen)
 **`open-on-primary@aiyu.local`**: a new window moves to the primary monitor when it is the app's first window or the app
@@ -186,8 +186,8 @@ These differ from the package defaults (which use 3-finger swipes for maximise/t
 
 ## Not scripted (machine-specific)
 - Wallpaper / lock screen image: `~/.local/share/backgrounds/`, set via `org.gnome.desktop.background picture-uri(-dark)`.
-- GNOME Shell extensions enabled: Blur my Shell and Just Perfection, plus the local tty, sound and brightness menus, open-on-primary and material-you; Extension Manager and Tweaks are installed.
-- Dash favourites (overview): Files, Chrome, Terminal, VS Code. The dock extension is disabled.
+- GNOME Shell extensions enabled: dash-to-dock, magic lamp effect, Blur my Shell and Just Perfection, plus the local tty, sound and brightness menus, open-on-primary and material-you; Extension Manager and Tweaks are installed.
+- Dock favourites: Files, Chrome, Terminal, VS Code.
 
 ## Undo
     gsettings reset-recursively org.gnome.desktop.wm.keybindings

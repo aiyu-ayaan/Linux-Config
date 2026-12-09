@@ -151,12 +151,12 @@ ext_set() { # uuid schema key value  (extension schemas are not on the default s
 if command -v gnome-extensions >/dev/null; then
   gs org.gnome.shell disable-user-extensions false
   blur=blur-my-shell@aunetx; jp=just-perfection-desktop@just-perfection; nbpos='notification-position@drugo.dev'
+  lamp=compiz-alike-magic-lamp-effect@hermes83.github.com; dock=dash-to-dock@micxgx.gmail.com
   install_ext 3193 $blur; install_ext 3843 $jp; install_ext 4105 $nbpos
-  # Replaced by the tty statusline / dropped as Mac-isms (2026-12-09). Disabled, not uninstalled:
-  #   Vitals and Media Controls (tty draws cpu/mem/net and the track as text), the magic-lamp genie,
-  #   dash-to-dock (launch from the keyboard: Super, Super+Space, Super+Return) and material-you (tty theme).
-  for e in Vitals@CoreCoding.com mediacontrols@cliffniff.github.com compiz-alike-magic-lamp-effect@hermes83.github.com \
-           dash-to-dock@micxgx.gmail.com material-you@aiyu.local; do
+  install_ext 3740 $lamp; install_ext 307 $dock   # genie minimise animation + the dock (kept by choice)
+  # Replaced by the tty statusline (2026-12-09). Disabled, not uninstalled: Vitals and Media Controls
+  # (tty draws cpu/mem/net and the track as text) and material-you (tty theme).
+  for e in Vitals@CoreCoding.com mediacontrols@cliffniff.github.com material-you@aiyu.local; do
     gnome-extensions disable "$e" 2>/dev/null || true
   done
   # Local extensions (in this repo), copied fresh each run:
@@ -181,7 +181,7 @@ if command -v gnome-extensions >/dev/null; then
   # display-brightness replaces the upstream ddcutil extension; keep only one on the top bar
   old_bright=display-brightness-ddcutil@themightydeity.github.com
   gnome-extensions disable $old_bright 2>/dev/null || true
-  for e in $blur $jp $nbpos $iso $audio $bright $primary $thermal $bridge $snap $tty; do [ -d "$ext_dir/$e" ] && enable_ext $e; done
+  for e in $blur $jp $nbpos $lamp $dock $iso $audio $bright $primary $thermal $bridge $snap $tty; do [ -d "$ext_dir/$e" ] && enable_ext $e; done
 
   if [ -d "$ext_dir/$jp" ]; then
     j() { ext_set $jp org.gnome.shell.extensions.just-perfection "$@"; }
