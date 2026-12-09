@@ -189,7 +189,6 @@ if command -v gnome-extensions >/dev/null; then
     j panel-button-padding-size 6
     j panel-indicator-padding-size 4
     j clock-menu-position 1          # clock on the right (tty then pins it to the far right)
-    j clock-menu-position-offset 99
     j world-clock false; j weather false; j events-button false
     j accessibility-menu false; j keyboard-layout false
     j panel-notification-icon false  # no separate notification dot
