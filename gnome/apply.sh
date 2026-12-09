@@ -18,9 +18,9 @@ gs org.gnome.desktop.interface show-battery-percentage true
 gs org.gnome.desktop.interface enable-hot-corners true
 gs org.gnome.desktop.wm.preferences button-layout 'appmenu:minimize,maximize,close'
 
-# Workspaces: fixed count (ws-add / ws-close change it), only on primary monitor
+# Workspaces: fixed count (ws-add / ws-close change it), switching changes every monitor
 gs org.gnome.mutter dynamic-workspaces false
-gs org.gnome.mutter workspaces-only-on-primary true
+gs org.gnome.mutter workspaces-only-on-primary false
 # Isolation: Alt+Tab only lists windows of the current workspace (dash isolation is the workspace-isolation extension below)
 gs org.gnome.shell.app-switcher current-workspace-only true
 gs org.gnome.mutter edge-tiling true
