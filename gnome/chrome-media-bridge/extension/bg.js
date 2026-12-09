@@ -6,22 +6,23 @@ const known = new Set();
 let port = null;
 let last = '';
 
-// Runs in the page: the longest media element with a source stands for the tab.
+// Run in the page (every frame). YouTube and others keep hidden preview <video>s, so "the longest element" can be
+// the wrong one: pausing acts on every element that is playing, playing resumes the longest one.
 function probe() {
-    const m = [...document.querySelectorAll('video, audio')].filter(e => e.currentSrc || e.src)
-        .sort((a, b) => (b.duration || 0) - (a.duration || 0))[0];
-    return m ? {paused: m.paused || m.ended} : null;
+    const media = [...document.querySelectorAll('video, audio')].filter(e => e.currentSrc || e.src);
+    return media.length ? {paused: !media.some(e => !e.paused && !e.ended)} : null;
 }
 
 function control(action) {
-    const m = [...document.querySelectorAll('video, audio')].filter(e => e.currentSrc || e.src)
-        .sort((a, b) => (b.duration || 0) - (a.duration || 0))[0];
-    if (!m)
-        return;
-    if (action === 'play' || (action === 'toggle' && m.paused))
-        m.play();
-    else
-        m.pause();
+    const media = [...document.querySelectorAll('video, audio')].filter(e => e.currentSrc || e.src);
+    const playing = media.filter(e => !e.paused && !e.ended);
+    if (action === 'pause' || (action === 'toggle' && playing.length)) {
+        playing.forEach(e => e.pause());
+        return 'paused';
+    }
+    const best = media.sort((a, b) => (b.duration || 0) - (a.duration || 0))[0];
+    best?.play();
+    return best ? 'played' : null;
 }
 
 async function state(tab) {
@@ -47,7 +48,7 @@ async function report() {
             known.delete(id);
             continue;
         }
-        tabs.push({tab: id, title: tab.title.trim(), url: tab.url, paused: st.paused && !tab.audible});
+        tabs.push({tab: id, title: tab.title.replace(/^\(\d+\)\s*/, '').trim(), url: tab.url, paused: st.paused});
     }
     const msg = JSON.stringify({tabs});
     if (msg !== last && connect()) {
@@ -66,7 +67,13 @@ function connect() {
     }
     last = '';
     port.onMessage.addListener(async m => {
-        await chrome.scripting.executeScript({target: {tabId: m.tab, allFrames: true}, func: control, args: [m.cmd]})
+        let cmd = m.cmd;
+        if (cmd === 'toggle') { // decide once for the whole tab, not per frame
+            const tab = await chrome.tabs.get(m.tab).catch(() => null);
+            const st = tab && await state(tab);
+            cmd = st && st.paused ? 'play' : 'pause';
+        }
+        await chrome.scripting.executeScript({target: {tabId: m.tab, allFrames: true}, func: control, args: [cmd]})
             .catch(() => {});
         setTimeout(report, 300);
     });
