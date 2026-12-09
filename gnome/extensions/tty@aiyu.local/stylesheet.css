@@ -20,8 +20,6 @@ stage,
 .search-entry.search-entry,
 #searchResultsContent,
 .window-caption.window-caption,
-.unlock-dialog.unlock-dialog,
-.login-dialog.login-dialog,
 .app-well-app.app-well-app,
 .overview-tile.overview-tile {
   font-family: "JetBrains Mono", monospace; }
@@ -228,15 +226,3 @@ stage,
 .tty-cheatsheet-row { spacing: 12px; font-size: 9.5pt; }
 .tty-cheatsheet-keys { color: #f9e2af; width: 14em; font-weight: 700; }
 .tty-cheatsheet-action { color: #cdd6f4; }
-
-/* ---- lock screen ------------------------------------------------------------------ */
-.unlock-dialog-clock-time.unlock-dialog-clock-time { font-family: "JetBrains Mono", monospace; font-weight: 300; }
-.unlock-dialog-clock-date.unlock-dialog-clock-date { font-family: "JetBrains Mono", monospace; color: #a6adc8; }
-.unlock-dialog .login-dialog-prompt-entry.login-dialog-prompt-entry,
-.login-dialog-prompt-entry.login-dialog-prompt-entry {
-  background-color: rgba(17, 17, 27, 0.85); border: 1px solid #45475a; border-radius: 2px; color: #cdd6f4;
-  caret-color: #cba6f7; }
-.unlock-dialog .login-dialog-prompt-entry.login-dialog-prompt-entry:focus,
-.login-dialog-prompt-entry.login-dialog-prompt-entry:focus { border-color: #cba6f7; }
-.login-dialog-button.login-dialog-button,
-.unlock-dialog .button.button { border-radius: 2px; }

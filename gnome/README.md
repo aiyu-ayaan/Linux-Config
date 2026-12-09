@@ -124,6 +124,9 @@ left / right, `Super+J` / `Super+K` cycle windows of the workspace, `Super+/` op
 `apply.sh` frees the keys it needs: minimise moves to `Super+Minus`, lock to `Ctrl+Alt+L`, quick settings to `Super+C`
 (`Super+S` was bound to both the overview and quick settings).
 
+**Lock screen**: stays stock. GNOME disables extensions while the screen is locked (tty does not opt in to the
+`unlock-dialog` session mode), so none of this styling reaches it.
+
 **Tests**: `node gnome/extensions/tty@aiyu.local/test.mjs` checks the pure helpers in `util.js` and that `shortcut.md` parses.
 
 **Undo**: `gnome-extensions disable tty@aiyu.local`, then re-enable whatever you want back, for example
