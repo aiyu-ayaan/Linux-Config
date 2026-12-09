@@ -108,7 +108,9 @@ last class (`.modal-dialog.modal-dialog`) so it outranks the stock rule of the s
 - Workspace tabs `1:code 2:chrome 3 4`: number plus the short name of the most recent window there, active tab in
   mauve, empty ones dimmed, red when a window asks for attention. Click to switch, scroll to move. The Activities button is hidden.
 - `› title` of the focused window.
-- Playing MPRIS track (`▶ title — artist`, `‖` when paused): click play/pause, right-click next.
+- Playing media: `▶ title — artist` (`‖` paused), `+N` when more sound streams play. Click opens a menu with
+  prev / play-pause / next and every playing stream with a mute switch. Chrome reports only one tab over MPRIS, so
+  its other tabs show as `chrome · stream N` (mute only, no title).
 - `cpu 12%  mem 9.2G  ↓2K ↑0K` from `/proc` every 2 s, yellow over 70%, red over 90%. Click runs
   `monitor-command` (default `gnome-terminal --title=btop -- btop`).
 - Clock `wed 09 dec  12:38` (24 h) pinned to the far right, tmux style. Its menu is the stock calendar.

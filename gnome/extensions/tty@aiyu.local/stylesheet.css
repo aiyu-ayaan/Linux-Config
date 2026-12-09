@@ -264,3 +264,8 @@ stage,
 .tty-snip-dim { background-color: rgba(17, 17, 27, 0.35); }
 .select-area-rubberband.select-area-rubberband { background-color: rgba(203, 166, 247, 0.10);
   border: 1px solid #cba6f7; border-radius: 0; }
+
+/* media menu, see MediaButton in statusline.js */
+.tty-media-menu .popup-menu-content { max-width: 460px; }
+.tty-media-title.tty-media-title { color: #a6e3a1; font-weight: 700; }
+.toggle-switch.toggle-switch:checked { background-color: #cba6f7; }

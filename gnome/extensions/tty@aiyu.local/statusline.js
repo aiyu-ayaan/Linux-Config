@@ -1,12 +1,16 @@
 // Top bar as a statusline: [1:code] 2:chrome 3 › focused title ... ♪ track  cpu mem ↓↑ ... wed 09 dec 12:38
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
+import GObject from 'gi://GObject';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import {getMixerControl} from 'resource:///org/gnome/shell/ui/status/volume.js';
 import {formatRate, shortAppName} from './util.js';
 
 const MPRIS = 'org.mpris.MediaPlayer2.';
@@ -129,16 +133,28 @@ class Title {
     }
 }
 
-// Currently playing MPRIS track. Left click play/pause, right click next.
-class Media {
-    constructor() {
-        this.actor = new St.Button({
-            style_class: 'tty-media',
-            button_mask: St.ButtonMask.ONE | St.ButtonMask.THREE,
-            visible: false,
-            y_align: Clutter.ActorAlign.CENTER,
-        });
-        this.actor.connect('clicked', (_b, button) => this._call(button === 3 ? 'Next' : 'PlayPause'));
+// Media: the bar shows the MPRIS track ("▶ title — artist", "+1" when more streams play). Click opens a menu with
+// player controls and every playing sound stream with a mute switch. Chrome reports only one tab over MPRIS, so its
+// other tabs appear as streams without titles.
+const streamLabel = (s, n) => {
+    const app = shortAppName(s.get_name());
+    const desc = s.get_description();
+    return `${app} · ${!desc || desc === 'Playback' ? `stream ${n}` : desc}`;
+};
+
+const MediaButton = GObject.registerClass(
+class MediaButton extends PanelMenu.Button {
+    _init() {
+        super._init(0.5, 'tty media', false);
+        this.add_style_class_name('tty-media');
+        this._label = new St.Label({y_align: Clutter.ActorAlign.CENTER});
+        this.add_child(this._label);
+        this._label.clutter_text.ellipsize = Pango.EllipsizeMode.END;
+        this.menu.actor.add_style_class_name('tty-media-menu');
+        this.visible = false;
+
+        this._mixer = getMixerControl();
+        this._mixerIds = ['stream-added', 'stream-removed'].map(sig => this._mixer.connect(sig, () => this._queue()));
         const bus = Gio.DBus.session;
         this._subs = [
             bus.signal_subscribe('org.freedesktop.DBus', 'org.freedesktop.DBus', 'NameOwnerChanged',
@@ -150,6 +166,10 @@ class Media {
                 '/org/mpris/MediaPlayer2', null, Gio.DBusSignalFlags.NONE, () => this._queue()),
         ];
         this._queue();
+    }
+
+    _streams() {
+        return this._mixer.get_sink_inputs().filter(s => s.get_name());
     }
 
     _queue() {
@@ -180,30 +200,74 @@ class Media {
                 // a player that went away between ListNames and GetAll
             }
         }
-        if (!this.actor)
-            return; // destroyed meanwhile
-        const title = best?.meta['xesam:title'];
-        this._player = best?.name;
-        this.actor.visible = !!(best && best.rank > 0 && title);
-        if (!this.actor.visible)
+        if (this._destroyed)
             return;
-        const artist = [].concat(best.meta['xesam:artist'] ?? []).join(', ');
-        this.actor.label = `${best.rank === 2 ? '▶' : '‖'} ${title}${artist ? ` — ${artist}` : ''}`;
+        const title = best?.meta['xesam:title'];
+        this._player = best && best.rank > 0 && title ? best : null;
+        const streams = this._streams().length;
+        this.visible = !!this._player || streams > 0;
+        if (!this.visible)
+            return;
+        const more = streams > 1 ? `  +${streams - 1}` : '';
+        if (this._player) {
+            const artist = [].concat(best.meta['xesam:artist'] ?? []).join(', ');
+            this._label.text = `${best.rank === 2 ? '▶' : '‖'} ${title}${artist ? ` — ${artist}` : ''}${more}`;
+        } else {
+            this._label.text = `♪ ${streams} stream${streams > 1 ? 's' : ''}`;
+        }
+        this._buildMenu(); // PopupMenu will not open while empty, so keep it filled
+    }
+
+    _buildMenu() {
+        this.menu.removeAll();
+        const p = this._player;
+        if (p) {
+            const artist = [].concat(p.meta['xesam:artist'] ?? []).join(', ');
+            const head = new PopupMenu.PopupMenuItem(`${p.meta['xesam:title']}${artist ? ` — ${artist}` : ''}`,
+                {reactive: false, style_class: 'tty-media-title'});
+            this.menu.addMenuItem(head);
+            for (const [label, method] of [['⏮  previous', 'Previous'], [p.rank === 2 ? '‖  pause' : '▶  play', 'PlayPause'],
+                ['⏭  next', 'Next']])
+                this.menu.addAction(label, () => this._call(method));
+        }
+        const streams = this._streams();
+        if (streams.length) {
+            this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem('# playing sound (switch = audible)'));
+            streams.forEach((s, i) => {
+                const item = new PopupMenu.PopupSwitchMenuItem(streamLabel(s, i + 1), !s.get_is_muted());
+                item.connect('toggled', (_i, on) => s.change_is_muted(!on));
+                this.menu.addMenuItem(item);
+            });
+        }
     }
 
     _call(method) {
         if (!this._player)
             return;
-        Gio.DBus.session.call(this._player, '/org/mpris/MediaPlayer2', 'org.mpris.MediaPlayer2.Player', method,
+        Gio.DBus.session.call(this._player.name, '/org/mpris/MediaPlayer2', 'org.mpris.MediaPlayer2.Player', method,
             null, null, Gio.DBusCallFlags.NONE, -1, null, null);
+        this._queue();
     }
 
     destroy() {
+        this._destroyed = true;
         if (this._timer)
             GLib.source_remove(this._timer);
+        this._mixerIds.forEach(id => this._mixer.disconnect(id));
         this._subs.forEach(id => Gio.DBus.session.signal_unsubscribe(id));
-        this.actor.destroy();
-        this.actor = null;
+        super.destroy();
+    }
+});
+
+class Media {
+    constructor() {
+        this.button = new MediaButton();
+        this.actor = this.button.container; // PanelMenu.Button lives in a bin; the panel box takes the bin
+        Main.panel.menuManager.addMenu(this.button.menu);
+    }
+
+    destroy() {
+        this.button.destroy();
     }
 }
 
