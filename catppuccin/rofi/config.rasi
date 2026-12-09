@@ -5,6 +5,6 @@ configuration {
   show-icons: true;
   icon-theme: "Papirus-Dark";
   drun-display-format: "{name}";
-  font: "FiraCode Nerd Font 11";
+  font: "JetBrains Mono 11";
 }
 @theme "catppuccin-mocha"
