@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.tty-aiyu" path="/org/gnome/shell/extensions/tty-aiyu/">
+    <key name="show-cheatsheet" type="as">
+      <default><![CDATA[['<Super>slash']]]></default>
+      <summary>Show the keyboard shortcut sheet</summary>
+    </key>
+    <key name="focus-left" type="as">
+      <default><![CDATA[['<Super>h']]]></default>
+      <summary>Focus the window to the left</summary>
+    </key>
+    <key name="focus-right" type="as">
+      <default><![CDATA[['<Super>l']]]></default>
+      <summary>Focus the window to the right</summary>
+    </key>
+    <key name="focus-next" type="as">
+      <default><![CDATA[['<Super>j']]]></default>
+      <summary>Focus the next window on this workspace</summary>
+    </key>
+    <key name="focus-prev" type="as">
+      <default><![CDATA[['<Super>k']]]></default>
+      <summary>Focus the previous window on this workspace</summary>
+    </key>
+    <key name="monitor-command" type="s">
+      <default>'gnome-terminal --title=btop -- btop'</default>
+      <summary>Command run when the cpu/mem/net segment is clicked</summary>
+    </key>
+  </schema>
+</schemalist>

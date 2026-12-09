@@ -20,9 +20,9 @@ const FAN_OVERRIDE = '/run/thermal-status/fans';
 const PPD_NAME = 'org.freedesktop.UPower.PowerProfiles';
 const PPD_PATH = '/org/freedesktop/UPower/PowerProfiles';
 const MODES = [
-    {profile: 'power-saver', name: 'Silent', style: 'color: #8fd18f;'},
+    {profile: 'power-saver', name: 'Silent', style: 'color: #a6e3a1;'},
     {profile: 'balanced', name: 'Balanced', style: null},
-    {profile: 'performance', name: 'Turbo', style: 'color: #ff8a65; font-weight: bold;'},
+    {profile: 'performance', name: 'Turbo', style: 'color: #fab387; font-weight: bold;'},
 ];
 const WARN_C = 80;
 const HOT_C = 90;
@@ -296,9 +296,9 @@ class ThermalIndicator extends PanelMenu.Button {
 
     _colorize(label, c) {
         if (c !== null && c >= HOT_C)
-            label.set_style('color: #ff6b6b; font-weight: bold;');
+            label.set_style('color: #f38ba8; font-weight: bold;');
         else if (c !== null && c >= WARN_C)
-            label.set_style('color: #ffb454;');
+            label.set_style('color: #f9e2af;');
         else
             label.set_style(null);
     }

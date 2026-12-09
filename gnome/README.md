@@ -16,15 +16,15 @@ Deeper detail: [`../docs/gnome-workspaces.md`](../docs/gnome-workspaces.md).
 | Add / close workspace | `Super+Ctrl+N` / `Super+Ctrl+W` (max 10, min 1) | `bin/ws-add`, `bin/ws-close` → `~/.local/bin`, custom keybindings |
 | Tiling | Edge tiling on, `Super+Left/Right` tile | `mutter` |
 | Shell | Hot corner on, battery % shown, `Super+1..9` no longer launch dock apps | interface, `shell.keybindings` |
-| Show desktop | `Super+D` minimises all windows on the current workspace only (genie animation per window); press again to restore them with focus — Windows Win+D | `bin/toggle-desktop` → `~/.local/bin`, custom keybinding (native `show-desktop` left unbound: it hides without minimising and skips the animation) |
+| Show desktop | `Super+D` minimises all windows on the current workspace only; press again to restore them with focus | `bin/toggle-desktop` → `~/.local/bin`, custom keybinding (native `show-desktop` left unbound: it hides without minimising) |
 | Overview / search | `Alt+Space`, `Super+S` and `Super` alone open the GNOME overview. `Super+Space` opens rofi drun (if rofi installed). Window menu is on `Shift+Alt+Space`. Ulauncher was tried and removed | `wm.keybindings`, `shell.keybindings` |
 | Files | `Super+E` opens Files; Nautilus uses location entry, always thumbnails/counts, Mocha sidebar (`gtk4.css`) | `media-keys home`, `org.gnome.nautilus.preferences` |
 | Qt apps | `adwaita-dark` + qt5ct Mocha palette (`catppuccin/qt/qt5ct.conf`), needs `sudo apt install qt5ct adwaita-qt` | `~/.config/environment.d/10-qt-mocha.conf` |
 | Chrome | dark WebUI + GTK4 (`~/.config/chrome-flags.conf`, relaunch to apply) | `gnome/apply.sh` |
 | Notifications / OSD | banners on, lock-screen banners off; banner position via extension | `org.gnome.desktop.notifications`, `notification-position@drugo.dev` |
-| Top bar monitor | Vitals: CPU / mem / net / system in panel | `Vitals@CoreCoding.com` (#1460) |
-| Media controls | MPRIS controls + track slider in panel | `mediacontrols@cliffniff.github.com` (#4470) |
-| Material You look | Material 3 Expressive shell styling with a dark colour scheme generated from the wallpaper; spring popup motion | `extensions/material-you@aiyu.local` (see below) |
+| Statusline | Top bar as a terminal statusline: workspace tabs `1:code 2:chrome 3`, focused window title, playing track, `cpu mem ↓↑` (click: btop), clock `wed 09 dec  12:38` at the far right | `extensions/tty@aiyu.local` (replaces Vitals and Media Controls) |
+| Keyboard layer | `Super+H/L` focus left / right, `Super+J/K` next / previous window, `Super+Q` close, `Super+F` maximise, `Super+Return` terminal, `Super+/` shortcut sheet. Full list: [`../shortcut.md`](../shortcut.md) | `tty@aiyu.local`, `wm.keybindings`, custom keybindings |
+| tty look | Terminal-style shell: Catppuccin Mocha (same palette as GTK, terminal, rofi, btop), JetBrains Mono everywhere, square corners, 1px borders, no glass or shadows; sudo-style polkit password prompt | `extensions/tty@aiyu.local` (see below) |
 | Sound menu | Volume slider + mute, and every output port (speakers, headphones, USB, HDMI) with a check on the active one | `extensions/audio-output-switcher@aiyu.local` (see below) |
 | Brightness menu | One slider per display (laptop panel + DDC/CI monitors), "All displays" slider, `Ctrl+Brightness keys` for all monitors | `extensions/display-brightness@aiyu.local` (see below) |
 | Multi-monitor | Launched apps open on the primary monitor, not the one under the mouse (Windows 11 style); login screen uses the session's layout and primary monitor | `extensions/open-on-primary@aiyu.local`, `login-monitors.sh` (root, run by hand). See [`../docs/hybrid-gpu-monitors.md`](../docs/hybrid-gpu-monitors.md), which also covers the NVIDIA / Intel GPU setup |
@@ -43,17 +43,14 @@ buttons that light up mauve on hover, round window buttons (close turns red), ta
 rounded window corners. It applies to every GTK3 app with a header bar (GNOME Terminal, and others), not just the terminal.
 Tweak the `@define-color` values at the top. Undo: `rm ~/.config/gtk-3.0/gtk.css` (or restore the `.bak`) and reopen the app.
 
-## Top bar, monitor, media and blur (Just Perfection + Blur my Shell + Vitals + Media Controls)
-`apply.sh` installs and configures five more extensions (shell restart needed: `Alt+F2`, `r`, Enter).
-- **Just Perfection** (#3843): top bar 30 px high, tighter button padding, clock centred, and the world clock, weather,
+## Top bar helpers (Just Perfection + Blur my Shell)
+`apply.sh` installs and configures these extensions (shell restart needed: `Alt+F2`, `r`, Enter).
+- **Just Perfection** (#3843): tighter button padding, clock on the right, and the world clock, weather,
   events, accessibility, keyboard-layout and notification-dot items hidden. Keys are in `apply.sh`; open its
   preferences in Extension Manager for more (e.g. hide the Activities button).
-- **Blur my Shell** (#3193): blurred top bar and overview, and blurred background for GNOME Terminal
-  (application whitelist `Gnome-terminal`). Blur strength is `sigma` (25 to 30), window opacity 215/255.
-  Add more apps to the whitelist under the extension's "Applications" page, or `enable-all` to blur every window.
-- **Vitals** (#1460): CPU / memory / network / system monitor in the top bar. Configured with
-  `show-processor/memory/system/network true`, temp/voltage off, 2s refresh.
-- **Media Controls** / MPRIS (#4470): player icon + label + prev/play/next + track slider in the top bar.
+- **Blur my Shell** (#3193): blurred overview and blurred background for GNOME Terminal (application whitelist
+  `Gnome-terminal`, opacity 215/255). Top bar and popup blur are off: the tty look is solid.
+- **Vitals** and **Media Controls**: replaced by the tty statusline and disabled by `apply.sh` (not uninstalled).
 - **Notification Banner Position** (#4105): banner OSD position (`position 1`).
 - **Rofi launcher**: Catppuccin Mocha theme from `../catppuccin/rofi/` (`~/.config/rofi/`), bound to
   `Super+Space` when `rofi` is installed (`sudo apt install rofi`). Ulauncher remains removed.
@@ -96,26 +93,41 @@ with ~450 ms DDC sleeps, so the slider lagged and jumped. **On Wayland, log out 
 - Check logs: `journalctl --user -b | grep -E 'display-brightness|audio-output-switcher'`.
 - Undo: `gnome-extensions disable display-brightness@aiyu.local` (or `audio-output-switcher@aiyu.local`).
 
-## Material You (local extension)
-Added on 2026-10-25: an Android-style Material 3 Expressive refresh of GNOME Shell, built as a local extension instead of
-a different shell (Quickshell / Clavis need a Wayland compositor such as niri or Hyprland and do not run inside GNOME).
-Design rules follow Material 3 (tonal palettes, M3 shape scale, Expressive spring motion). **Workspaces are not touched**:
-fixed workspaces, isolation, `ws-add` / `ws-close`, shortcuts and gestures are unchanged. Restart the shell once after installing (`Alt+F2`, `r`, Enter on X11).
+## tty (local extension)
+Added on 2026-12-09, replacing `material-you@aiyu.local` (Android Material 3 look) and the Mac-style genie and dock.
+The goal: one terminal-style, keyboard-driven desktop instead of stock GNOME with Mac and Windows parts attached.
+Restart the shell once after `apply.sh` (`Alt+F2`, `r`, Enter on X11). Code: `extensions/tty@aiyu.local/`.
 
-**`material-you@aiyu.local`** (wallpaper-based theme)
-- Reads the dark wallpaper (`picture-uri-dark`, else `picture-uri`) at 96 px, finds the most colourful hue family and
-  builds M3 tonal palettes from it in CIE LCh, where tone = L\* as in M3: primary, secondary (low chroma), tertiary
-  (hue + 60), neutral and neutral-variant. Roles use the M3 dark tones (primary 80, on-primary 20, containers 30,
-  surfaces 4 / 10 / 12 / 17 / 22, on-surface 90, outline 60 / 30). A grey wallpaper falls back to the M3 baseline purple.
-- Writes `~/.cache/material-you-aiyu/shell.css` (loaded into the shell; regenerated when the wallpaper changes, no
-  restart) and `colors.json` (every role as hex, for other tools).
-- Styles: pill top-bar buttons with tonal hover; menus as 28 px surface-container cards with pill items; quick settings
-  as a 32 px card where tiles are 20 px rounded squares that morph into a full pill when switched on (and squeeze to
-  12 px while pressed); split toggles get small inner corners and a 2 px gap; thick 12 px sliders whose handle sits in
-  a gap; calendar, notification list, banners, Alt+Tab, overview search and OSD in the same palette.
-- Motion: menus and popovers open with an overshoot from the arrow side (`EASE_OUT_BACK`, 380 ms) and close with a short
-  shrink (150 ms). Respects GNOME's "Animations" switch.
-- GTK apps keep the Catppuccin styling from `gtk3.css` / `gtk4.css`; only the shell follows the wallpaper.
+**Look (`stylesheet.css`)**: Catppuccin Mocha only, the palette the terminal, GTK3/4, rofi, btop, bat and lazygit
+already use. JetBrains Mono on every shell surface. Square corners (2 to 4 px), 1 px `surface1` borders, no shadows and
+no blur, mauve used only for state (active workspace, checked toggle, focused entry, today). Every selector repeats its
+last class (`.modal-dialog.modal-dialog`) so it outranks the stock rule of the same name.
+
+**Statusline (`statusline.js`)**, left to right:
+- Workspace tabs `1:code 2:chrome 3 4`: number plus the short name of the most recent window there, active tab in
+  mauve, empty ones dimmed, red when a window asks for attention. Click to switch, scroll to move. The Activities button is hidden.
+- `› title` of the focused window.
+- Playing MPRIS track (`▶ title — artist`, `‖` when paused): click play/pause, right-click next.
+- `cpu 12%  mem 9.2G  ↓2K ↑0K` from `/proc` every 2 s, yellow over 70%, red over 90%. Click runs
+  `monitor-command` (default `gnome-terminal --title=btop -- btop`).
+- Clock `wed 09 dec  12:38` (24 h) pinned to the far right, tmux style. Its menu is the stock calendar.
+
+**Polkit prompt (`polkit.js`)**: GNOME's admin password dialog (pkexec, Software, Settings) as a sudo prompt:
+`[sudo] authentication required`, `$ polkit <action id>`, the request as a `#` comment, `user@host`, a `>` password line and
+`[esc] cancel` / `[enter] authenticate`. Only labels and layout change; authentication is still the stock agent's.
+If styling fails the stock dialog shows. `sudo` typed in a terminal still asks in the terminal.
+
+**Keys (`keys.js`, schema `org.gnome.shell.extensions.tty-aiyu`)**: `Super+H` / `Super+L` focus the nearest window to the
+left / right, `Super+J` / `Super+K` cycle windows of the workspace, `Super+/` opens the shortcut sheet, which is
+`../shortcut.md` rendered in three columns. Change a key:
+`GSETTINGS_SCHEMA_DIR=~/.local/share/gnome-shell/extensions/tty@aiyu.local/schemas gsettings set org.gnome.shell.extensions.tty-aiyu focus-left "['<Super>h']"`.
+`apply.sh` frees the keys it needs: minimise moves to `Super+Minus`, lock to `Ctrl+Alt+L`, quick settings to `Super+C`
+(`Super+S` was bound to both the overview and quick settings).
+
+**Tests**: `node gnome/extensions/tty@aiyu.local/test.mjs` checks the pure helpers in `util.js` and that `shortcut.md` parses.
+
+**Undo**: `gnome-extensions disable tty@aiyu.local`, then re-enable whatever you want back, for example
+`gnome-extensions enable dash-to-dock@micxgx.gmail.com`.
 
 ## Multi-monitor placement (local extension + login screen)
 **`open-on-primary@aiyu.local`**: a new window moves to the primary monitor when it is the app's first window or the app
@@ -145,17 +157,6 @@ machines with a battery.
 - GNOME's own `power-saver-profile-on-low-battery` still switches to power-saver at its low threshold.
 - Stop it: `pkill -f power-watch` and `rm ~/.config/autostart/power-watch.desktop`.
 
-## Window animations (Mac-style genie)
-`apply.sh` installs and enables the GNOME extension **Compiz alike magic lamp effect** (extensions.gnome.org #3740, needs
-internet once). Minimising a window now sucks it into the dock/taskbar like the macOS genie, and restoring pulls it back out.
-**Restart the shell once to load it: `Alt+F2`, type `r`, Enter** (X11 keeps your windows open).
-Speed and style: open the extension's settings (Extension Manager > Compiz alike magic lamp effect > gear, or
-`gnome-extensions prefs compiz-alike-magic-lamp-effect@hermes83.github.com`). Default duration is 400 ms.
-`Super+D` (show desktop, `bin/toggle-desktop`) minimises window-by-window precisely so this genie animation plays;
-GNOME's native show-desktop is left unbound because it hides windows without minimising and would skip the effect.
-Open / close / maximise keep GNOME's built-in zoom-and-fade animations (`enable-animations true`), which already resemble macOS.
-Undo: `gnome-extensions disable compiz-alike-magic-lamp-effect@hermes83.github.com`.
-
 ## Gestures (touchegg)
 `touchegg.conf` is copied to `~/.config/touchegg/` by `apply.sh`, which also restarts the client. Needs `sudo apt install touchegg` (X11 only).
 | Gesture | Action |
@@ -182,8 +183,8 @@ These differ from the package defaults (which use 3-finger swipes for maximise/t
 
 ## Not scripted (machine-specific)
 - Wallpaper / lock screen image: `~/.local/share/backgrounds/`, set via `org.gnome.desktop.background picture-uri(-dark)`.
-- GNOME Shell extensions enabled: magic lamp effect, Blur my Shell and Just Perfection, plus the local sound and brightness menus, open-on-primary and material-you; Extension Manager and Tweaks are installed.
-- Dock favourites: Files, Chrome, Terminal, VS Code.
+- GNOME Shell extensions enabled: Blur my Shell and Just Perfection, plus the local tty, sound and brightness menus, open-on-primary and material-you; Extension Manager and Tweaks are installed.
+- Dash favourites (overview): Files, Chrome, Terminal, VS Code. The dock extension is disabled.
 
 ## Undo
     gsettings reset-recursively org.gnome.desktop.wm.keybindings
@@ -197,5 +198,8 @@ These differ from the package defaults (which use 3-finger swipes for maximise/t
     dconf reset -f /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/ws-add/
     dconf reset -f /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/ws-close/
     dconf reset -f /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/toggle-desktop/
+    dconf reset -f /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/terminal/
+    dconf reset -f /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/browser/
+    gsettings reset org.gnome.settings-daemon.plugins.media-keys screensaver
     rm ~/.local/bin/ws-add ~/.local/bin/ws-close ~/.local/bin/toggle-desktop
-    gnome-extensions disable material-you@aiyu.local
+    gnome-extensions disable tty@aiyu.local

@@ -43,10 +43,9 @@ gs org.gnome.mutter.keybindings toggle-tiled-right "['<Super>Right']"
 # Overview: Alt+Space behaves like pressing Super (Super+S is what the touchegg gestures send). The window menu moves.
 gs org.gnome.desktop.wm.keybindings activate-window-menu "['<Shift><Alt>space']"
 gs org.gnome.shell.keybindings toggle-overview "['<Super>s','<Alt>space']"
-# Show desktop, Windows Win+D style: bin/toggle-desktop minimises every window on the
-# current workspace only (press again to restore with focus). A real minimise is used
-# — not GNOME's native show-desktop — so the genie (magic lamp) animation plays per
-# window. Native show-desktop hides windows without minimising and would skip it.
+# Show desktop (Super+D): bin/toggle-desktop minimises every window on the current workspace
+# only (press again to restore with focus). Native show-desktop is left unbound: it hides
+# windows without minimising, so they cannot be restored one by one.
 gs org.gnome.desktop.wm.keybindings show-desktop '[]'
 # File manager key
 gs org.gnome.settings-daemon.plugins.media-keys home "['<Super>e']"
@@ -115,11 +114,8 @@ fi
 install -m644 "$here/gtk3.css" ~/.config/gtk-3.0/gtk.css
 
 # GNOME Shell extensions (need internet once; the shell must be restarted to load them: Alt+F2, r, Enter on X11)
-#   3740 Compiz alike magic lamp effect: Mac-style genie minimise / restore
-#   3193 Blur my Shell: blur behind the top bar, overview, terminal
-#   3843 Just Perfection: compact top bar, centred clock, fewer icons
-#   1460 Vitals: CPU / mem / net in the top bar (system monitor)
-#   4470 Media Controls (MPRIS): player controls in the top bar
+#   3193 Blur my Shell: blurred overview and terminal background (top bar and popups stay solid)
+#   3843 Just Perfection: compact top bar, fewer icons
 #   4105 Notification Banner Position: move banners (top bar OSD position)
 ext_dir=~/.local/share/gnome-shell/extensions
 install_ext() { # pk uuid
@@ -142,61 +138,58 @@ ext_set() { # uuid schema key value  (extension schemas are not on the default s
 }
 if command -v gnome-extensions >/dev/null; then
   gs org.gnome.shell disable-user-extensions false
-  lamp=compiz-alike-magic-lamp-effect@hermes83.github.com; blur=blur-my-shell@aunetx; jp=just-perfection-desktop@just-perfection
-  vitals='Vitals@CoreCoding.com'; media='mediacontrols@cliffniff.github.com'; nbpos='notification-position@drugo.dev'
-  install_ext 3740 $lamp; install_ext 3193 $blur; install_ext 3843 $jp
-  install_ext 1460 $vitals; install_ext 4470 $media; install_ext 4105 $nbpos
+  blur=blur-my-shell@aunetx; jp=just-perfection-desktop@just-perfection; nbpos='notification-position@drugo.dev'
+  install_ext 3193 $blur; install_ext 3843 $jp; install_ext 4105 $nbpos
+  # Replaced by the tty statusline / dropped as Mac-isms (2026-12-09). Disabled, not uninstalled:
+  #   Vitals and Media Controls (tty draws cpu/mem/net and the track as text), the magic-lamp genie,
+  #   dash-to-dock (launch from the keyboard: Super, Super+Space, Super+Return) and material-you (tty theme).
+  for e in Vitals@CoreCoding.com mediacontrols@cliffniff.github.com compiz-alike-magic-lamp-effect@hermes83.github.com \
+           dash-to-dock@micxgx.gmail.com material-you@aiyu.local; do
+    gnome-extensions disable "$e" 2>/dev/null || true
+  done
   # Local extensions (in this repo), copied fresh each run:
   #   workspace-isolation: dash click opens a new window on the current workspace
   #   audio-output-switcher: top-bar volume + every output port (even ones PipeWire calls unavailable)
   #   display-brightness: top-bar sliders for the laptop panel and DDC/CI monitors (needs ddcutil + i2c group)
   #   open-on-primary: launched apps open on the primary monitor, not the one under the mouse (Windows 11 style)
-  #   material-you: Material 3 Expressive shell look, colours generated from the wallpaper
+  #   tty: terminal-style shell (Catppuccin Mocha, monospace), statusline top bar, sudo-style polkit prompt,
+  #        Super+H/J/K/L focus keys and the Super+/ shortcut sheet (reads ../shortcut.md)
   #   thermal-status: CPU/GPU temperature, both fans and the power profile in the top bar (ASUS TUF hwmon)
   #   session-bridge: D-Bus helpers for ~/.local/bin scripts (show desktop, workspace switch, paste) on X11 and Wayland
   #   windows-snap-nav: Super+Arrows snap / maximise / minimise across monitors, Super+Shift+Left/Right move monitor
   iso=workspace-isolation@aiyu.local; audio=audio-output-switcher@aiyu.local; bright=display-brightness@aiyu.local
-  primary=open-on-primary@aiyu.local; m3=material-you@aiyu.local
+  primary=open-on-primary@aiyu.local; tty=tty@aiyu.local
   thermal=thermal-status@aiyu.local; bridge=session-bridge@aiyu.local; snap=windows-snap-nav@aiyu.local
   mkdir -p "$ext_dir"
-  for e in $iso $audio $bright $primary $m3 $thermal $bridge $snap; do
+  for e in $iso $audio $bright $primary $tty $thermal $bridge $snap; do
     rm -rf "${ext_dir:?}/${e:?}" && cp -r "$here/extensions/$e" "$ext_dir/"
     [ -d "$ext_dir/$e/schemas" ] && glib-compile-schemas "$ext_dir/$e/schemas"
   done
+  install -m644 "$here/../shortcut.md" "$ext_dir/$tty/"
   # display-brightness replaces the upstream ddcutil extension; keep only one on the top bar
   old_bright=display-brightness-ddcutil@themightydeity.github.com
   gnome-extensions disable $old_bright 2>/dev/null || true
-  for e in $lamp $blur $jp $vitals $media $nbpos $iso $audio $bright $primary $m3 $thermal $bridge $snap; do [ -d "$ext_dir/$e" ] && enable_ext $e; done
+  for e in $blur $jp $nbpos $iso $audio $bright $primary $thermal $bridge $snap $tty; do [ -d "$ext_dir/$e" ] && enable_ext $e; done
 
   if [ -d "$ext_dir/$jp" ]; then
     j() { ext_set $jp org.gnome.shell.extensions.just-perfection "$@"; }
     j panel-size 30                  # compact top bar (default 32)
     j panel-button-padding-size 6
     j panel-indicator-padding-size 4
-    j clock-menu-position 0          # clock in the centre
+    j clock-menu-position 1          # clock on the right (tty then pins it to the far right)
+    j clock-menu-position-offset 99
     j world-clock false; j weather false; j events-button false
     j accessibility-menu false; j keyboard-layout false
     j panel-notification-icon false  # no separate notification dot
   fi
   if [ -d "$ext_dir/$blur" ]; then
     b() { ext_set $blur org.gnome.shell.extensions.blur-my-shell"$1" "${@:2}"; }
-    b .panel blur true;            b .panel sigma 25;   b .panel brightness 0.7
-    b .panel static-blur true
+    b .panel blur false            # solid statusline
+    b .popup blur false            # solid menus and dialogs (blur made them translucent glass)
     b .overview blur true;         b .overview sigma 30
     b .applications blur true;     b .applications enable-all false
     b .applications whitelist "['Gnome-terminal']"
     b .applications sigma 25;      b .applications opacity 215
-  fi
-  if [ -d "$ext_dir/$vitals" ]; then
-    v() { ext_set $vitals org.gnome.shell.extensions.vitals "$@"; }
-    v show-processor true; v show-memory true; v show-system true
-    v show-network true; v show-temperature false; v show-voltage false
-    v position-in-panel 2; v update-time 2
-  fi
-  if [ -d "$ext_dir/$media" ]; then
-    m() { ext_set $media org.gnome.shell.extensions.mediacontrols "$@"; }
-    m show-control-icons true; m show-player-icon true; m show-label true
-    m colored-player-icon true; m show-track-slider true
   fi
   if [ -d "$ext_dir/$nbpos" ]; then
     n() { ext_set $nbpos org.gnome.shell.extensions.notification-position "$@"; }

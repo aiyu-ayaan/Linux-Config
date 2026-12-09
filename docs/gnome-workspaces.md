@@ -11,7 +11,7 @@ Applied with `gsettings` on 2026-09-20 (GNOME on X11, Linux Mint 22.3).
 | Super+Shift+1 … 4 | Move window to workspace 1–4 |
 | Ctrl+Alt+Shift+Left / Right, Super+Shift+PageUp / PageDown | Move window to prev / next workspace |
 | Super+Left / Right | Tile window left / right (window management) |
-| Super+D | Show desktop: minimise all windows on the current workspace only (genie animation per window); press again to restore them with focus (Windows Win+D) |
+| Super+D | Show desktop: minimise all windows on the current workspace only; press again to restore them with focus (Windows Win+D) |
 | Super (alone) | Activities overview |
 
 Workspaces are fixed at 4 (dynamic workspaces off).
@@ -40,7 +40,7 @@ Scripts: `~/.local/bin/ws-add`, `~/.local/bin/ws-close` (they change `num-worksp
 
 ## Show desktop (Win+D)
 `Super+D` runs `~/.local/bin/toggle-desktop` (`gnome/bin/toggle-desktop`): it really minimises
-every window on the current workspace (so the genie minimise animation plays per window) and
+every window on the current workspace and
 remembers them in a per-workspace state file; pressing it again restores them with focus.
 Windows on other workspaces, and windows already minimised before, are never touched.
 GNOME's native `show-desktop` is left unbound on purpose — it hides windows without minimising,
