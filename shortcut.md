@@ -70,7 +70,7 @@ The Note column marks bindings added with the tty rework (2026-12-09) as *new*, 
 | Keys | Action | Note |
 |---|---|---|
 | `Super+V` | Clipboard history |  |
-| `Super+Shift+S` / `Shift+Print` | Snip area to clipboard |  |
+| `Super+Shift+S` / `Shift+Print` | Freeze screen and snip (area / window / screen) to clipboard and `~/Pictures/Screenshots`; works over open menus | new behaviour |
 | `Print` | Snip screen to clipboard |  |
 | `Alt+Print` | Snip window to clipboard |  |
 | `Ctrl+Shift+Print` | Snip area to file |  |

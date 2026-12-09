@@ -15,7 +15,7 @@ into `~/.local` if missing, sets autostart, and applies the shortcuts.
 | Keys | Action |
 |---|---|
 | Win+V | clipboard history popup |
-| Win+Shift+S / Shift+PrtSc | snip an area → clipboard |
+| Win+Shift+S / Shift+PrtSc | freeze the screen, snip an area / window / screen → clipboard (+ file) |
 | PrtSc / Alt+PrtSc | full screen / window → clipboard |
 | Ctrl+PrtSc / Ctrl+Shift+PrtSc / Ctrl+Alt+PrtSc | full / area / window → file (`~/Pictures`) |
 
@@ -42,8 +42,9 @@ Snips are silent: `snip.sh` sets `CANBERRA_DRIVER=null` so gnome-screenshot does
 `matches(de)`, `apply(sc)`, `remove(sc)`. It is picked up automatically. `common.actions(sc)` gives every
 shortcut as `(id, label, command, accelerators)`.
 
-**GNOME notes:** Win+V is freed from the notification list (Win+M still opens it). Screenshot keys use GNOME's own
-screenshot UI. **Cinnamon:** if a shortcut does nothing after reinstalling, restart it (`Alt+F2`, `r`, Enter).
+**GNOME notes:** Win+V is freed from the notification list (Win+M still opens it). Win+Shift+S / Shift+PrtSc open GNOME's own
+screenshot UI: it freezes the screen first, works while a top-bar menu is open, copies to the clipboard and also saves
+to `~/Pictures/Screenshots` (as Windows 11 does). The other snip keys run `snip.sh` (clipboard only unless `--save`). **Cinnamon:** if a shortcut does nothing after reinstalling, restart it (`Alt+F2`, `r`, Enter).
 
 ## Popup
 Type to search · ↑/↓ · Enter paste · Alt+1–9 quick paste · **Ctrl+P pin** (★ stays on top, never expires) ·
