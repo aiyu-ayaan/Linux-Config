@@ -133,14 +133,31 @@ class Title {
     }
 }
 
-// Media: the bar shows the MPRIS track ("▶ title — artist", "+1" when more streams play). Click opens a menu with
-// player controls and every playing sound stream with a mute switch. Chrome reports only one tab over MPRIS, so its
-// other tabs appear as streams without titles.
-const streamLabel = (s, n) => {
-    const app = shortAppName(s.get_name());
-    const desc = s.get_description();
-    return `${app} · ${!desc || desc === 'Playback' ? `stream ${n}` : desc}`;
-};
+// Media: one card per playing source, like a phone's media notification. MPRIS players (Chrome, VLC, Spotify...)
+// get title, source, artwork and a real play/pause. Chrome reports only one tab over MPRIS, so each extra Chrome
+// sound stream gets a card without a title and a mute button (the desktop cannot pause a tab Chrome does not report).
+// The bar shows the first card's track and "+N" for the rest.
+const artIcon = url => url?.startsWith('file://') ? new Gio.FileIcon({file: Gio.File.new_for_uri(url)}) : null;
+
+const Card = GObject.registerClass(
+class Card extends PopupMenu.PopupBaseMenuItem {
+    _init({gicon, title, source, button, onButton}) {
+        super._init({reactive: false, can_focus: false, style_class: 'tty-card'});
+        this.add_child(new St.Icon({gicon: gicon ?? new Gio.ThemedIcon({name: 'audio-x-generic-symbolic'}),
+            icon_size: 40, style_class: 'tty-card-art', y_align: Clutter.ActorAlign.CENTER}));
+        const text = new St.BoxLayout({vertical: true, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        for (const [str, cls] of [[title, 'tty-card-title'], [source, 'tty-card-source']]) {
+            const l = new St.Label({text: str, style_class: cls});
+            l.clutter_text.ellipsize = Pango.EllipsizeMode.END;
+            text.add_child(l);
+        }
+        this.add_child(text);
+        const btn = new St.Button({label: button, style_class: 'tty-card-button', can_focus: true,
+            y_align: Clutter.ActorAlign.CENTER});
+        btn.connect('clicked', onButton);
+        this.add_child(btn);
+    }
+});
 
 const MediaButton = GObject.registerClass(
 class MediaButton extends PanelMenu.Button {
@@ -154,7 +171,7 @@ class MediaButton extends PanelMenu.Button {
         this.visible = false;
 
         this._mixer = getMixerControl();
-        this._mixerIds = ['stream-added', 'stream-removed'].map(sig => this._mixer.connect(sig, () => this._queue()));
+        this._mixerIds = ['stream-added', 'stream-removed', 'stream-changed'].map(sig => this._mixer.connect(sig, () => this._queue()));
         const bus = Gio.DBus.session;
         this._subs = [
             bus.signal_subscribe('org.freedesktop.DBus', 'org.freedesktop.DBus', 'NameOwnerChanged',
@@ -168,10 +185,6 @@ class MediaButton extends PanelMenu.Button {
         this._queue();
     }
 
-    _streams() {
-        return this._mixer.get_sink_inputs().filter(s => s.get_name());
-    }
-
     _queue() {
         if (this._timer)
             return;
@@ -182,69 +195,82 @@ class MediaButton extends PanelMenu.Button {
         });
     }
 
+    async _getAll(bus, name, iface) {
+        const r = await bus.call(name, '/org/mpris/MediaPlayer2', 'org.freedesktop.DBus.Properties', 'GetAll',
+            new GLib.Variant('(s)', [iface]), new GLib.VariantType('(a{sv})'), Gio.DBusCallFlags.NONE, 1000, null);
+        return r.recursiveUnpack()[0];
+    }
+
     async _refresh() {
         const bus = Gio.DBus.session;
         const reply = await bus.call('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus',
             'ListNames', null, new GLib.VariantType('(as)'), Gio.DBusCallFlags.NONE, -1, null);
-        let best = null;
+        const players = [];
         for (const name of reply.deepUnpack()[0].filter(n => n.startsWith(MPRIS))) {
             try {
-                const r = await bus.call(name, '/org/mpris/MediaPlayer2', 'org.freedesktop.DBus.Properties', 'GetAll',
-                    new GLib.Variant('(s)', ['org.mpris.MediaPlayer2.Player']), new GLib.VariantType('(a{sv})'),
-                    Gio.DBusCallFlags.NONE, 1000, null);
-                const props = r.recursiveUnpack()[0];
-                const rank = {Playing: 2, Paused: 1}[props.PlaybackStatus] ?? 0;
-                if (!best || rank > best.rank)
-                    best = {name, rank, meta: props.Metadata ?? {}};
+                const p = await this._getAll(bus, name, 'org.mpris.MediaPlayer2.Player');
+                const root = await this._getAll(bus, name, 'org.mpris.MediaPlayer2');
+                const meta = p.Metadata ?? {};
+                if (!['Playing', 'Paused'].includes(p.PlaybackStatus) || !meta['xesam:title'])
+                    continue;
+                players.push({name, playing: p.PlaybackStatus === 'Playing', meta,
+                    identity: root.Identity ?? name.slice(MPRIS.length + 1)});
             } catch {
                 // a player that went away between ListNames and GetAll
             }
         }
         if (this._destroyed)
             return;
-        const title = best?.meta['xesam:title'];
-        this._player = best && best.rank > 0 && title ? best : null;
-        const streams = this._streams().length;
-        this.visible = !!this._player || streams > 0;
-        if (!this.visible)
-            return;
-        const more = streams > 1 ? `  +${streams - 1}` : '';
-        if (this._player) {
-            const artist = [].concat(best.meta['xesam:artist'] ?? []).join(', ');
-            this._label.text = `${best.rank === 2 ? '▶' : '‖'} ${title}${artist ? ` — ${artist}` : ''}${more}`;
-        } else {
-            this._label.text = `♪ ${streams} stream${streams > 1 ? 's' : ''}`;
-        }
-        this._buildMenu(); // PopupMenu will not open while empty, so keep it filled
-    }
-
-    _buildMenu() {
-        this.menu.removeAll();
-        const p = this._player;
-        if (p) {
+        players.sort((x, y) => y.playing - x.playing);
+        this._cards = players.map(p => {
             const artist = [].concat(p.meta['xesam:artist'] ?? []).join(', ');
-            const head = new PopupMenu.PopupMenuItem(`${p.meta['xesam:title']}${artist ? ` — ${artist}` : ''}`,
-                {reactive: false, style_class: 'tty-media-title'});
-            this.menu.addMenuItem(head);
-            for (const [label, method] of [['⏮  previous', 'Previous'], [p.rank === 2 ? '‖  pause' : '▶  play', 'PlayPause'],
-                ['⏭  next', 'Next']])
-                this.menu.addAction(label, () => this._call(method));
+            return {
+                gicon: artIcon(p.meta['mpris:artUrl']), title: p.meta['xesam:title'],
+                source: [p.identity.toLowerCase(), artist].filter(Boolean).join(' · '),
+                bar: `${p.playing ? '▶' : '‖'} ${p.meta['xesam:title']}${artist ? ` — ${artist}` : ''}`,
+                button: p.playing ? '‖' : '▶', onButton: () => this._call(p.name, 'PlayPause'),
+            };
+        });
+        // shortcut: streams are matched to players by app name only; two players of one app with an extra
+        // untitled stream could pair wrongly. Upgrade by matching D-Bus PIDs to application.process.id.
+        const left = new Map();
+        for (const p of players) {
+            const k = p.identity.toLowerCase();
+            left.set(k, (left.get(k) ?? 0) + 1);
         }
-        const streams = this._streams();
-        if (streams.length) {
-            this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem('# playing sound (switch = audible)'));
-            streams.forEach((s, i) => {
-                const item = new PopupMenu.PopupSwitchMenuItem(streamLabel(s, i + 1), !s.get_is_muted());
-                item.connect('toggled', (_i, on) => s.change_is_muted(!on));
-                this.menu.addMenuItem(item);
+        for (const st of this._mixer.get_sink_inputs()) {
+            const app = st.get_name();
+            if (!app) // Gvc leaves sink-input state INVALID, so a paused tab's open stream still counts
+                continue;
+            const k = [...left.keys()].find(id => app.toLowerCase().includes(id) && left.get(id) > 0);
+            if (k) {
+                left.set(k, left.get(k) - 1);
+                continue;
+            }
+            const muted = st.get_is_muted();
+            this._cards.push({
+                gicon: st.get_gicon(), title: muted ? 'muted' : 'sound (no title from app)',
+                source: `${shortAppName(app)} · other tab or player`,
+                bar: `♪ ${shortAppName(app)}`, button: muted ? '🔇' : '🔊',
+                onButton: () => {
+                    st.change_is_muted(!st.get_is_muted());
+                    this._queue();
+                },
             });
         }
+        this.visible = this._cards.length > 0;
+        if (!this.visible) {
+            this.menu.close();
+            return;
+        }
+        const more = this._cards.length > 1 ? `  +${this._cards.length - 1}` : '';
+        this._label.text = this._cards[0].bar + more;
+        this.menu.removeAll(); // PopupMenu will not open while empty, so keep it filled
+        this._cards.forEach(c => this.menu.addMenuItem(new Card(c)));
     }
 
-    _call(method) {
-        if (!this._player)
-            return;
-        Gio.DBus.session.call(this._player.name, '/org/mpris/MediaPlayer2', 'org.mpris.MediaPlayer2.Player', method,
+    _call(name, method) {
+        Gio.DBus.session.call(name, '/org/mpris/MediaPlayer2', 'org.mpris.MediaPlayer2.Player', method,
             null, null, Gio.DBusCallFlags.NONE, -1, null, null);
         this._queue();
     }

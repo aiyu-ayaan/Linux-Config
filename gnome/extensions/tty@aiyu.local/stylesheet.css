@@ -265,7 +265,14 @@ stage,
 .select-area-rubberband.select-area-rubberband { background-color: rgba(203, 166, 247, 0.10);
   border: 1px solid #cba6f7; border-radius: 0; }
 
-/* media menu, see MediaButton in statusline.js */
-.tty-media-menu .popup-menu-content { max-width: 460px; }
-.tty-media-title.tty-media-title { color: #a6e3a1; font-weight: 700; }
+/* media cards, see Card / MediaButton in statusline.js */
+.tty-media-menu .popup-menu-content { width: 420px; padding: 6px; }
+.tty-card.tty-card { background-color: #1e1e2e; border: 1px solid #313244; border-radius: 4px;
+  margin: 3px 0; padding: 10px 12px; spacing: 12px; }
+.tty-card-art { border-radius: 2px; }
+.tty-card-title { color: #cdd6f4; font-weight: 700; }
+.tty-card-source { color: #6c7086; font-size: 9pt; padding-top: 2px; }
+.tty-card-button { color: #cdd6f4; font-size: 16pt; font-weight: 700; min-width: 40px; min-height: 40px;
+  border-radius: 2px; }
+.tty-card-button:hover, .tty-card-button:focus { background-color: #313244; color: #cba6f7; }
 .toggle-switch.toggle-switch:checked { background-color: #cba6f7; }

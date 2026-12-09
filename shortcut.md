@@ -64,7 +64,7 @@ The Note column marks bindings added with the tty rework (2026-12-09) as *new*, 
 | `Ctrl+Brightness` | Brightness of every monitor |  |
 | `Super+O` | Rotation lock |  |
 | click `cpu mem net` | Open btop |  |
-| click track (top bar) | Menu: prev / play-pause / next, every playing sound stream with a mute switch | `+1` = more streams |
+| click track (top bar) | Player cards: one per playing source (title, source, art, ‖/▶); untitled extra Chrome tabs get mute | `+N` = more cards |
 
 ## Clipboard and screenshots
 | Keys | Action | Note |
