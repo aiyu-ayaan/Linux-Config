@@ -394,6 +394,11 @@ export class Statusline {
         this._right.add_child(this._media.actor);
         this._right.add_child(this._stats.actor);
         panel._rightBox.insert_child_at_index(this._right, 0);
+        // extensions enabled after tty insert their icons at index 0 too; keep media + stats first
+        this._rightId = panel._rightBox.connect('child-added', box => {
+            if (box.get_child_at_index(0) !== this._right)
+                box.set_child_at_index(this._right, 0);
+        });
 
         // Clock as "wed 09 dec  12:38" (24 h) at the far right, tmux style; the date menu itself stays
         const dm = panel.statusArea.dateMenu;
@@ -414,6 +419,7 @@ export class Statusline {
 
     destroy() {
         this._dateMenu._clock.disconnect(this._clockId);
+        Main.panel._rightBox.disconnect(this._rightId);
         this._dateMenu._clockDisplay.show();
         const [home, index] = this._clockHome;
         this._dateMenu.container.get_parent()?.remove_child(this._dateMenu.container);
