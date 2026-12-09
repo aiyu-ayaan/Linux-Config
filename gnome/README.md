@@ -28,6 +28,9 @@ Deeper detail: [`../docs/gnome-workspaces.md`](../docs/gnome-workspaces.md).
 | Sound menu | Volume slider + mute, and every output port (speakers, headphones, USB, HDMI) with a check on the active one | `extensions/audio-output-switcher@aiyu.local` (see below) |
 | Brightness menu | One slider per display (laptop panel + DDC/CI monitors), "All displays" slider, `Ctrl+Brightness keys` for all monitors | `extensions/display-brightness@aiyu.local` (see below) |
 | Multi-monitor | Launched apps open on the primary monitor, not the one under the mouse (Windows 11 style); login screen uses the session's layout and primary monitor | `extensions/open-on-primary@aiyu.local`, `login-monitors.sh` (root, run by hand). See [`../docs/hybrid-gpu-monitors.md`](../docs/hybrid-gpu-monitors.md), which also covers the NVIDIA / Intel GPU setup |
+| Thermal / fans | CPU and GPU temperature, both fan speeds, power profile (Silent / Balanced / Turbo) in the top bar | `extensions/thermal-status@aiyu.local` |
+| Script bridge | D-Bus methods (`ToggleDesktop`, `ActivateWorkspace`, `ActiveWindow`, `ActivatePid`, `Paste`) used by `~/.local/bin` scripts and clipsnip | `extensions/session-bridge@aiyu.local` |
+| Snap keys | `Super+Arrows` snap / maximise / minimise across monitors, `Super+Shift+Left/Right` move to monitor | `extensions/windows-snap-nav@aiyu.local` |
 | Touchpad | Tap to click (natural scroll already default-on) | `peripherals.touchpad` |
 | Power | Suspend after 100 min on AC, 20 min on battery | `plugins.power` |
 | Clipboard / snipping | `Win+V`, `Win+Shift+S` | [`../clipsnip/`](../clipsnip/README.md) |

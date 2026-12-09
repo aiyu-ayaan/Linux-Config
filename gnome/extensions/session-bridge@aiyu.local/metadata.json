@@ -1,0 +1,6 @@
+{
+  "uuid": "session-bridge@aiyu.local",
+  "name": "Session Bridge",
+  "description": "D-Bus helpers (show desktop, workspace switch, paste keys) so ~/.local/bin scripts work on Wayland as well as X11.",
+  "shell-version": ["46"]
+}

@@ -1,0 +1,7 @@
+{
+  "uuid": "windows-snap-nav@aiyu.local",
+  "name": "Windows Snap Navigation",
+  "description": "Windows-identical multi-monitor window snapping and navigation with Win + Arrow keys.",
+  "shell-version": ["46"],
+  "settings-schema": "org.gnome.shell.extensions.windows-snap-nav"
+}

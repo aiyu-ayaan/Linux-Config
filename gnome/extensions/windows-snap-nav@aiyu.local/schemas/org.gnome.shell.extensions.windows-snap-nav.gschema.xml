@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.windows-snap-nav" path="/org/gnome/shell/extensions/windows-snap-nav/">
+    <key name="snap-left" type="as">
+      <default><![CDATA[['<Super>Left']]]></default>
+      <summary>Snap Left / Move to Previous Monitor</summary>
+    </key>
+    <key name="snap-right" type="as">
+      <default><![CDATA[['<Super>Right']]]></default>
+      <summary>Snap Right / Move to Next Monitor</summary>
+    </key>
+    <key name="snap-up" type="as">
+      <default><![CDATA[['<Super>Up']]]></default>
+      <summary>Snap Up / Maximize</summary>
+    </key>
+    <key name="snap-down" type="as">
+      <default><![CDATA[['<Super>Down']]]></default>
+      <summary>Snap Down / Restore / Minimize</summary>
+    </key>
+    <key name="move-monitor-left" type="as">
+      <default><![CDATA[['<Super><Shift>Left']]]></default>
+      <summary>Move to Monitor Left</summary>
+    </key>
+    <key name="move-monitor-right" type="as">
+      <default><![CDATA[['<Super><Shift>Right']]]></default>
+      <summary>Move to Monitor Right</summary>
+    </key>
+  </schema>
+</schemalist>
