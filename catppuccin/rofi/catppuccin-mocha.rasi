@@ -16,6 +16,7 @@
   pink:      #f5c2e7;
 
   background-color: transparent;
+  text-color: @text;
   font: "JetBrains Mono 11";
 }
 
@@ -61,4 +62,8 @@ element {
 element normal.normal { background-color: transparent; text-color: @text; }
 element alternate.normal { background-color: transparent; text-color: @text; }
 element selected.normal { background-color: @surface0; text-color: @text; border-color: @mauve; }
-element-text { highlight: bold #f38ba8; }
+/* rofi does not inherit colours into child widgets unless told to */
+element-text, element-icon { background-color: inherit; text-color: inherit; }
+element-text { highlight: bold #f38ba8; vertical-align: 0.5; }
+element-icon { size: 20px; }
+element selected.normal element-text { text-color: @mauve; }
