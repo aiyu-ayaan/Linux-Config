@@ -9,11 +9,11 @@ The Note column marks bindings added with the tty rework (2026-12-09) as *new*, 
 |---|---|---|
 | `Super+Return` | Terminal (GNOME Terminal) | new |
 | `Ctrl+Alt+T` | Terminal |  |
-| `Super+Space` | App launcher (rofi, once installed) |  |
+| `Super+Space` / `Alt+Space` | App launcher (rofi) | `Alt+Space` moved from overview |
 | `Super+B` | Default web browser | new |
 | `Super+E` | Files |  |
 | `Alt+F2` | Run a command |  |
-| `Super` / `Super+S` / `Alt+Space` | Overview and search |  |
+| `Super` / `Super+S` | Overview and search |  |
 | `Super+A` | App grid |  |
 | `Super+Ctrl+1..9` | New window of dash app 1..9 |  |
 

@@ -40,9 +40,9 @@ gs org.gnome.desktop.wm.keybindings move-to-monitor-right "['<Super><Shift>Right
 gs org.gnome.mutter.keybindings toggle-tiled-left  "['<Super>Left']"
 gs org.gnome.mutter.keybindings toggle-tiled-right "['<Super>Right']"
 
-# Overview: Alt+Space behaves like pressing Super (Super+S is what the touchegg gestures send). The window menu moves.
+# Overview: Super and Super+S (what the touchegg gestures send). Alt+Space is the rofi launcher (below). The window menu moves.
 gs org.gnome.desktop.wm.keybindings activate-window-menu "['<Shift><Alt>space']"
-gs org.gnome.shell.keybindings toggle-overview "['<Super>s','<Alt>space']"
+gs org.gnome.shell.keybindings toggle-overview "['<Super>s']"
 # Show desktop (Super+D): bin/toggle-desktop minimises every window on the current workspace
 # only (press again to restore with focus). Native show-desktop is left unbound: it hides
 # windows without minimising, so they cannot be restored one by one.
@@ -115,6 +115,7 @@ add_key browser 'Web browser' "sh -c 'gtk-launch \"\$(xdg-settings get default-w
 # Rofi app launcher (Catppuccin theme in catppuccin/rofi/): Super+Space. Install: sudo apt install rofi
 if command -v rofi >/dev/null; then
   add_key rofi-drun 'App launcher (rofi)' 'rofi -show drun' '<Super>space'
+  add_key rofi-drun-alt 'App launcher (rofi)' 'rofi -show drun' '<Alt>space'
   gs org.gnome.desktop.wm.keybindings switch-input-source "['XF86Keyboard']"   # Super+Space belongs to rofi
   gs org.gnome.desktop.wm.keybindings switch-input-source-backward "['<Shift>XF86Keyboard']"
 fi

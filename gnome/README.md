@@ -17,7 +17,7 @@ Deeper detail: [`../docs/gnome-workspaces.md`](../docs/gnome-workspaces.md).
 | Tiling | Edge tiling on, `Super+Left/Right` tile | `mutter` |
 | Shell | Hot corner on, battery % shown, `Super+1..9` no longer launch dock apps | interface, `shell.keybindings` |
 | Show desktop | `Super+D` minimises all windows on the current workspace only; press again to restore them with focus | `bin/toggle-desktop` → `~/.local/bin`, custom keybinding (native `show-desktop` left unbound: it hides without minimising) |
-| Overview / search | `Alt+Space`, `Super+S` and `Super` alone open the GNOME overview. `Super+Space` opens rofi drun (if rofi installed). Window menu is on `Shift+Alt+Space`. Ulauncher was tried and removed | `wm.keybindings`, `shell.keybindings` |
+| Overview / search | `Super+S` and `Super` alone open the GNOME overview. `Super+Space` and `Alt+Space` open rofi drun (if rofi installed). Window menu is on `Shift+Alt+Space`. Ulauncher was tried and removed | `wm.keybindings`, `shell.keybindings` |
 | Files | `Super+E` opens Files; Nautilus uses location entry, always thumbnails/counts, Mocha sidebar (`gtk4.css`) | `media-keys home`, `org.gnome.nautilus.preferences` |
 | Qt apps | `adwaita-dark` + qt5ct Mocha palette (`catppuccin/qt/qt5ct.conf`), needs `sudo apt install qt5ct adwaita-qt` | `~/.config/environment.d/10-qt-mocha.conf` |
 | Chrome | dark WebUI + GTK4 (`~/.config/chrome-flags.conf`, relaunch to apply) | `gnome/apply.sh` |
@@ -203,6 +203,7 @@ These differ from the package defaults (which use 3-finger swipes for maximise/t
     dconf reset -f /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/toggle-desktop/
     dconf reset -f /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/terminal/
     dconf reset -f /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/browser/
+    dconf reset -f /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/rofi-drun-alt/
     gsettings reset org.gnome.settings-daemon.plugins.media-keys screensaver
     rm ~/.local/bin/ws-add ~/.local/bin/ws-close ~/.local/bin/toggle-desktop
     gnome-extensions disable tty@aiyu.local
