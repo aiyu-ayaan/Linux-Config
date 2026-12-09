@@ -48,7 +48,9 @@ class Workspaces {
     }
 
     _rebind() {
-        this._wsSignals.forEach(([ws, id]) => ws.disconnect(id));
+        // a removed workspace is already gone, and its signals with it: only disconnect live ones
+        const live = new Set(Array.from({length: this._wm.n_workspaces}, (_, i) => this._wm.get_workspace_by_index(i)));
+        this._wsSignals.filter(([ws]) => live.has(ws)).forEach(([ws, id]) => ws.disconnect(id));
         this._wsSignals = [];
         for (let i = 0; i < this._wm.n_workspaces; i++) {
             const ws = this._wm.get_workspace_by_index(i);
