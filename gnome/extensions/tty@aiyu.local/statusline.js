@@ -137,7 +137,9 @@ class Title {
 // get title, source, artwork and a real play/pause. Chrome reports only one tab over MPRIS, so each extra Chrome
 // sound stream gets a card without a title and a mute button (the desktop cannot pause a tab Chrome does not report).
 // The bar shows the first card's track and "+N" for the rest.
-const artIcon = url => url?.startsWith('file://') ? new Gio.FileIcon({file: Gio.File.new_for_uri(url)}) : null;
+const BRIDGE = `${MPRIS}chromebridge.`; // gnome/chrome-media-bridge: one player per Chrome tab
+const artIcon = (url, entry) => url?.startsWith('file://') ? new Gio.FileIcon({file: Gio.File.new_for_uri(url)})
+    : (entry && Gio.DesktopAppInfo.new(`${entry}.desktop`)?.get_icon()) ?? null;
 
 const Card = GObject.registerClass(
 class Card extends PopupMenu.PopupBaseMenuItem {
@@ -213,21 +215,24 @@ class MediaButton extends PanelMenu.Button {
                 const meta = p.Metadata ?? {};
                 if (!['Playing', 'Paused'].includes(p.PlaybackStatus) || !meta['xesam:title'])
                     continue;
-                players.push({name, playing: p.PlaybackStatus === 'Playing', meta,
-                    identity: root.Identity ?? name.slice(MPRIS.length + 1)});
+                players.push({name, playing: p.PlaybackStatus === 'Playing', meta, entry: root.DesktopEntry,
+                    title: String(meta['xesam:title']).trim(), identity: root.Identity ?? name.slice(MPRIS.length)});
             } catch {
                 // a player that went away between ListNames and GetAll
             }
         }
         if (this._destroyed)
             return;
+        // with the bridge running, Chrome's own player only duplicates one of its tabs
+        if (players.some(p => p.name.startsWith(BRIDGE)))
+            players.splice(0, players.length, ...players.filter(p => !p.name.includes('.chromium.')));
         players.sort((x, y) => y.playing - x.playing);
         this._cards = players.map(p => {
             const artist = [].concat(p.meta['xesam:artist'] ?? []).join(', ');
             return {
-                gicon: artIcon(p.meta['mpris:artUrl']), title: p.meta['xesam:title'],
+                gicon: artIcon(p.meta['mpris:artUrl'], p.entry), title: p.title,
                 source: [p.identity.toLowerCase(), artist].filter(Boolean).join(' · '),
-                bar: `${p.playing ? '▶' : '‖'} ${p.meta['xesam:title']}${artist ? ` — ${artist}` : ''}`,
+                bar: `${p.playing ? '▶' : '‖'} ${p.title}${artist ? ` — ${artist}` : ''}`,
                 button: p.playing ? '‖' : '▶', onButton: () => this._call(p.name, 'PlayPause'),
             };
         });

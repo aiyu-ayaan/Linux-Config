@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Media bridge (desktop player cards)",
+  "description": "Publishes every tab that plays media to the desktop as its own media player, so each gets a card with title and play/pause.",
+  "version": "1.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwHGbvOgflrtm+t5ZX/YJbpqYGiCV6sQe2Sb/aSCFp/QTFNRQ7ZXE4HKJ93dLMn8VNvrDIXl4YzheeGWJCNcHN2ApP9p9b96yRsioeHsK0qBtMgXJIzaRNmhDnj+7J3Tq7hUkguv2EY407GVj41rtFSUvhrdj+XqMsamyKzWtc7Xgk+enyPcyzvNLrtlqWm1uNRQ8h7himyRJbHsNOr0UYx2g5k8z87mHJTV8WpCFoGgTm3I97ljj/YEDLGY8dvMazE7UBwyGSG42VWaJlbCpYf/ib2hpKYoIcYDiAvU1ULeLlDobh8o0mVf8J4WPw/wG8Rpzd7ZMzoSUa3P8lTvbVQIDAQAB",
+  "permissions": ["tabs", "scripting", "nativeMessaging"],
+  "host_permissions": ["<all_urls>"],
+  "background": {"service_worker": "bg.js"}
+}

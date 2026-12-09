@@ -111,6 +111,7 @@ last class (`.modal-dialog.modal-dialog`) so it outranks the stock rule of the s
 - Playing media: `▶ title — artist` (`‖` paused), `+N` when more sources play. Click opens player cards, one per
   source (Chrome, VLC, Spotify...): artwork, title, source and a play/pause button. Chrome reports only one tab over
   MPRIS, so each extra Chrome sound stream gets an untitled card with a mute button instead.
+  With `chrome-media-bridge/` loaded in Chrome, every playing tab gets its own full card (see its README).
 - `cpu 12%  mem 9.2G  ↓2K ↑0K` from `/proc` every 2 s, yellow over 70%, red over 90%. Click runs
   `monitor-command` (default `gnome-terminal --title=btop -- btop`).
 - Clock `wed 09 dec  12:38` (24 h) pinned to the far right, tmux style. Its menu is the stock calendar.

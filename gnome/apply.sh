@@ -239,4 +239,7 @@ if command -v touchegg >/dev/null; then
     (setsid touchegg >/dev/null 2>&1 &)
   fi
 fi
+# Chrome media bridge: one media card per playing tab (the extension itself is loaded by hand, see its README)
+"$here/chrome-media-bridge/install.sh" >/dev/null
+
 echo "GNOME settings applied."
