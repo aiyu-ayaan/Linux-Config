@@ -259,3 +259,8 @@ stage,
 .tty-cheatsheet-row { spacing: 12px; font-size: 9.5pt; }
 .tty-cheatsheet-keys { color: #f9e2af; width: 14em; font-weight: 700; }
 .tty-cheatsheet-action { color: #cdd6f4; }
+
+/* snip, see snip.js: dim the frozen frame, mauve rubber band */
+.tty-snip-dim { background-color: rgba(17, 17, 27, 0.35); }
+.select-area-rubberband.select-area-rubberband { background-color: rgba(203, 166, 247, 0.10);
+  border: 1px solid #cba6f7; border-radius: 0; }

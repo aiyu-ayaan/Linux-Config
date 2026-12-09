@@ -5,9 +5,9 @@ NAME, STATUS = "gnome", "tested"
 B = "org.gnome.settings-daemon.plugins.media-keys"
 BASE = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/"
 S = "org.gnome.shell.keybindings"
-# Area snip uses GNOME's own screenshot UI: it freezes the screen the moment the key is pressed and its key also
-# works while a shell menu is open (calendar, notifications, quick settings), like the Windows Snipping Tool.
-# A custom command cannot: gsd keybindings do not fire while the shell holds a menu, and the menu closes first.
+# The area snip is not bound here on GNOME: the tty shell extension (gnome/extensions/tty@aiyu.local, key snip-area)
+# owns Win+Shift+S / Shift+Print. It freezes the screen first and works while a shell menu is open, which a custom
+# command cannot do: gsd keybindings do not fire while the shell holds a menu, and the menu closes first.
 FROZEN = "snip_area_clip"
 
 
@@ -27,8 +27,7 @@ def _free(key, accel):
 
 
 def apply(sc):
-    """Custom commands (snip.sh) for everything except the area snip, which goes to GNOME's screenshot UI (see
-    FROZEN). That UI copies to the clipboard and also saves a file in ~/Pictures/Screenshots, as Windows 11 does."""
+    """Custom commands (snip.sh) for everything except the area snip, which the tty extension owns (see FROZEN)."""
     remove(sc)
     ids = []
     for cid, name, cmd, accels in actions(sc):
@@ -48,7 +47,6 @@ def apply(sc):
         for key in ("show-screenshot-ui", "screenshot", "screenshot-window"):
             for accel in [a for k in SNIPS for a in sc[k]]:
                 _free(key, accel)             # hand Print / Shift+Print etc. to snip.sh
-        gs("set", S, "show-screenshot-ui", str(sc[FROZEN]))
 
 
 def remove(sc):

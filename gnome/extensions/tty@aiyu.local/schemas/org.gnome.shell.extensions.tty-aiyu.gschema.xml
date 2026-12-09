@@ -21,6 +21,10 @@
       <default><![CDATA[['<Super>k']]]></default>
       <summary>Focus the previous window on this workspace</summary>
     </key>
+    <key name="snip-area" type="as">
+      <default><![CDATA[['<Super><Shift>s', '<Shift>Print']]]></default>
+      <summary>Freeze the screen and snip an area to the clipboard and ~/Pictures/Screenshots</summary>
+    </key>
     <key name="monitor-command" type="s">
       <default>'gnome-terminal --title=btop -- btop'</default>
       <summary>Command run when the cpu/mem/net segment is clicked</summary>
