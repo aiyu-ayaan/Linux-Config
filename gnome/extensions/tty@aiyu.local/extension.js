@@ -3,6 +3,7 @@
 import {Extension, InjectionManager} from 'resource:///org/gnome/shell/extensions/extension.js';
 import {Statusline} from './statusline.js';
 import {Keys} from './keys.js';
+import {Overview} from './overview.js';
 import {patchPolkit} from './polkit.js';
 
 export default class Tty extends Extension {
@@ -12,12 +13,14 @@ export default class Tty extends Extension {
         patchPolkit(this._injections);
         this._statusline = new Statusline(this._settings);
         this._keys = new Keys(this._settings, this.path);
+        this._overview = new Overview();
     }
 
     disable() {
+        this._overview.destroy();
         this._keys.destroy();
         this._statusline.destroy();
         this._injections.clear();
-        this._keys = this._statusline = this._injections = this._settings = null;
+        this._overview = this._keys = this._statusline = this._injections = this._settings = null;
     }
 }

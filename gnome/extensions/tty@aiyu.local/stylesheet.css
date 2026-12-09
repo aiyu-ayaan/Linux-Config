@@ -174,6 +174,39 @@ stage,
 .workspace-thumbnail.workspace-thumbnail { border-radius: 2px; }
 .workspace-thumbnail-indicator.workspace-thumbnail-indicator { border: 2px solid #cba6f7; border-radius: 2px; }
 
+/* ---- overview (Super) ------------------------------------------------------------- */
+#overviewGroup#overviewGroup { background-color: #11111b; }
+.controls-manager.controls-manager { background-color: rgba(17, 17, 27, 0.62); }
+.search-entry.tty-search { width: 40em; border-radius: 2px; padding: 9px 12px; margin-top: 14px; font-size: 11pt;
+  background-color: #11111b; border: 1px solid #45475a; color: #cdd6f4; }
+.search-entry.tty-search:focus { border-color: #cba6f7; background-color: #181825; }
+.search-entry.tty-search StLabel.hint-text { color: #6c7086; }
+.tty-prompt { color: #cba6f7; font-weight: 700; padding-right: 8px; }
+.search-section-content.search-section-content { background-color: #181825; border: 1px solid #313244;
+  border-radius: 4px; padding: 6px; }
+.list-search-result.list-search-result, .search-provider-icon.search-provider-icon {
+  background-color: transparent; border-radius: 2px; }
+.list-search-result.list-search-result:hover, .search-provider-icon.search-provider-icon:hover { background-color: #1e1e2e; }
+.list-search-result.list-search-result:focus, .list-search-result.list-search-result:selected,
+.search-provider-icon.search-provider-icon:focus {
+  background-color: #313244; box-shadow: inset 3px 0 0 #cba6f7; }
+.list-search-result .list-search-result-title.list-search-result-title { color: #cdd6f4; }
+.list-search-result .list-search-result-description.list-search-result-description { color: #6c7086; }
+.search-statustext.search-statustext { color: #6c7086; font-style: italic; }
+.overview-tile.overview-tile, .app-folder.app-folder, .grid-search-result.grid-search-result {
+  border-radius: 2px; background-color: transparent; }
+.overview-tile.overview-tile:hover, .app-folder.app-folder:hover, .grid-search-result.grid-search-result:hover {
+  background-color: #1e1e2e; }
+.overview-tile.overview-tile:focus, .app-folder.app-folder:focus, .grid-search-result.grid-search-result:focus,
+.overview-tile.overview-tile:selected, .grid-search-result.grid-search-result:selected {
+  background-color: #313244; box-shadow: inset 0 -2px 0 #cba6f7; }
+.app-folder.app-folder { background-color: #181825; border: 1px solid #313244; }
+.app-folder-dialog.app-folder-dialog { background-color: #11111b; border: 1px solid #45475a; border-radius: 4px; }
+.page-indicator .page-indicator-icon.page-indicator-icon { border-radius: 0; width: 10px; height: 3px; }
+.window-close.window-close { border-radius: 2px; background-color: #181825; border: 1px solid #45475a;
+  box-shadow: none; width: 24px; height: 24px; }
+.window-close.window-close:hover { background-color: #f38ba8; color: #11111b; border-color: #f38ba8; }
+
 /* ---- dialogs (run, end session, polkit, cheat sheet) ---------------------------------- */
 .modal-dialog.modal-dialog { background-color: #11111b; color: #cdd6f4; border: 1px solid #45475a; border-radius: 4px;
   box-shadow: none; }

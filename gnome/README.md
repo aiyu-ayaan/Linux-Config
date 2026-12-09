@@ -113,6 +113,10 @@ last class (`.modal-dialog.modal-dialog`) so it outranks the stock rule of the s
   `monitor-command` (default `gnome-terminal --title=btop -- btop`).
 - Clock `wed 09 dec  12:38` (24 h) pinned to the far right, tmux style. Its menu is the stock calendar.
 
+**Overview (`overview.js`)**: pressing `Super` shows a dark-tinted overview whose search bar is a prompt,
+`$ type to search · ↵ open · tab move · esc back`. Search results, app grid tiles and folders, workspace thumbnails and
+window close buttons are square, with the mauve bar marking the selection.
+
 **Polkit prompt (`polkit.js`)**: GNOME's admin password dialog (pkexec, Software, Settings) as a sudo prompt:
 `[sudo] authentication required`, `$ polkit <action id>`, the request as a `#` comment, `user@host`, a `>` password line and
 `[esc] cancel` / `[enter] authenticate`. Only labels and layout change; authentication is still the stock agent's.
