@@ -53,7 +53,7 @@ NVIDIA X driver then lists `HDMI-0` first and the login box lands on the portrai
 Re-run it after changing the layout in Settings > Displays. The file holds both the X11 and the Wayland connector names,
 so it works for either greeter. Undo: `sudo rm /var/lib/gdm3/.config/monitors.xml`.
 
-The lock screen (`Super+L`, idle lock) is drawn by the session's GNOME Shell on its primary monitor, so it follows
+The lock screen (`Ctrl+Alt+L`, idle lock) is drawn by the session's GNOME Shell on its primary monitor, so it follows
 Settings > Displays. It was on the portrait monitor only during the first X11 login, before the layout was saved and
 `HDMI-0` was still the default primary.
 

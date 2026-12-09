@@ -49,6 +49,14 @@ gs org.gnome.shell.keybindings toggle-overview "['<Super>s','<Alt>space']"
 gs org.gnome.desktop.wm.keybindings show-desktop '[]'
 # File manager key
 gs org.gnome.settings-daemon.plugins.media-keys home "['<Super>e']"
+# Keyboard layer (tty rework, see ../shortcut.md). Super+H/J/K/L focus keys live in the tty extension, so
+# minimise moves off Super+H and lock off Super+L; quick settings leaves Super+S (that key is the overview).
+gs org.gnome.desktop.wm.keybindings close "['<Super>q', '<Alt>F4']"
+gs org.gnome.desktop.wm.keybindings toggle-maximized "['<Super>f', '<Alt>F10']"
+gs org.gnome.desktop.wm.keybindings toggle-fullscreen "['<Super><Shift>f']"
+gs org.gnome.desktop.wm.keybindings minimize "['<Super>minus']"
+gs org.gnome.settings-daemon.plugins.media-keys screensaver "['<Control><Alt>l']"
+gs org.gnome.shell.keybindings toggle-quick-settings "['<Super>c']"
 
 # Touchpad / power
 gs org.gnome.desktop.peripherals.touchpad tap-to-click true
@@ -102,9 +110,13 @@ add_key ws-add   'New workspace'         "$HOME/.local/bin/ws-add"   '<Super><Co
 add_key ws-close 'Close last workspace'  "$HOME/.local/bin/ws-close" '<Super><Control>w'
 # Win+D show-desktop toggle (real minimise per window, so the genie animation plays)
 add_key toggle-desktop 'Show desktop (minimise)' "$HOME/.local/bin/toggle-desktop" '<Super>d'
+add_key terminal 'Terminal' 'gnome-terminal' '<Super>Return'
+add_key browser 'Web browser' "sh -c 'gtk-launch \"\$(xdg-settings get default-web-browser)\"'" '<Super>b'
 # Rofi app launcher (Catppuccin theme in catppuccin/rofi/): Super+Space. Install: sudo apt install rofi
 if command -v rofi >/dev/null; then
   add_key rofi-drun 'App launcher (rofi)' 'rofi -show drun' '<Super>space'
+  gs org.gnome.desktop.wm.keybindings switch-input-source "['XF86Keyboard']"   # Super+Space belongs to rofi
+  gs org.gnome.desktop.wm.keybindings switch-input-source-backward "['<Shift>XF86Keyboard']"
 fi
 # Header bar / tab styling for GTK3 apps (GNOME Terminal)
 mkdir -p ~/.config/gtk-3.0
