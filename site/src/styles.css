@@ -93,9 +93,16 @@ main { outline: none; min-height: calc(100vh - var(--bar)); }
 /* ── shared page column ─────────────────────────────── */
 .hero, .kits, .next, .foot, .page { max-width: var(--wide); margin: 0 auto; padding: 0 28px; }
 
-.hero { padding-top: clamp(48px, 9vh, 110px); padding-bottom: 56px; }
+.hero {
+  padding-top: clamp(48px, 9vh, 110px); padding-bottom: 56px;
+  display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 56px; align-items: center;
+}
+@media (max-width: 1000px) { .hero { grid-template-columns: 1fr; } }
+.film { margin: 0; }
+.film video { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--crust); border: 1px solid var(--s0); }
+.film figcaption { font-size: 14px; color: var(--ov); margin-top: 8px; }
 .hero h1 {
-  font-size: clamp(2.5rem, 6.4vw, 5rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.02;
+  font-size: clamp(2.4rem, 4.2vw, 4rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.02;
   margin-bottom: 32px;
 }
 .hero h1::after {

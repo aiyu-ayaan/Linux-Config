@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"url","type":"string","label":"Site address","default":"aiyu-ayaan.github.io/Linux-Config"}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* Catppuccin Mocha, as the tty shell and the site use it */
+      :root {
+        --crust: #11111b;
+        --mantle: #181825;
+        --base: #1e1e2e;
+        --s0: #313244;
+        --s1: #45475a;
+        --ov: #6c7086;
+        --sub: #a6adc8;
+        --text: #cdd6f4;
+        --mauve: #cba6f7;
+        --green: #a6e3a1;
+        --blue: #89b4fa;
+        --yellow: #f9e2af;
+        --peach: #fab387;
+        --mono: 'JetBrains Mono', monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--crust); }
+      #root { width: 100%; height: 100%; font-family: var(--mono); color: var(--text); }
+      #bg { position: absolute; inset: 0; background: var(--crust); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="14" data-width="1920" data-height="1080">
+      <div id="bg"></div>
+      <div id="desk" data-composition-id="desk" data-composition-src="compositions/desk.html" data-start="0" data-duration="3.6" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="shell" data-composition-id="shell" data-composition-src="compositions/shell.html" data-start="3.6" data-duration="3.6" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="golf" data-composition-id="golf" data-composition-src="compositions/golf.html" data-start="7.2" data-duration="3.8" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="end" data-composition-id="end" data-composition-src="compositions/end.html" data-start="11" data-duration="3" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    </div>
+    <script>
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

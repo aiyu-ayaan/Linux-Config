@@ -1,0 +1,25 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: var(--crust); }
+    #desk-img { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+    #desk-keys {
+      position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%);
+      display: flex; gap: 14px; font: 700 40px var(--mono);
+    }
+    #desk-keys span { background: var(--s0); border-bottom: 5px solid var(--s1); color: var(--text); padding: 10px 22px; }
+  </style>
+  <div id="root" data-composition-id="desk" data-width="1920" data-height="1080" data-layout-allow-overflow>
+    <img id="desk-img" src="assets/desktop.jpg" alt="" />
+    <div id="desk-keys" class="clip" data-start="1.9" data-duration="1.7"><span>Super</span><span>1</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // the whole desktop, then into the statusline it is driven from
+    tl.fromTo('#desk-img', { scale: 1.04, transformOrigin: '0% 0%' }, { scale: 1, duration: 1.4, ease: 'power2.out' }, 0);
+    tl.to('#desk-img', { scale: 2.6, duration: 0.9, ease: 'power3.inOut' }, 1.5);
+    tl.fromTo('#desk-keys span', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.25, stagger: 0.12, ease: 'back.out(2)' }, 1.95);
+    tl.to('#desk-keys span:last-child', { y: 4, borderBottomWidth: 1, duration: 0.08, yoyo: true, repeat: 1 }, 2.5);
+    tl.to('#desk-img', { opacity: 0, duration: 0.3 }, 3.25);
+    window.__timelines['desk'] = tl;
+  </script>
+</template>

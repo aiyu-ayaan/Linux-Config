@@ -1,0 +1,42 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: var(--crust); font-family: var(--mono); }
+    #sh-crumb { position: absolute; left: 150px; top: 110px; font-size: 30px; color: var(--ov); }
+    #sh-crumb b { color: var(--mauve); font-weight: 700; }
+    #sh-term { position: absolute; left: 150px; top: 200px; right: 150px; font-size: 44px; line-height: 1.55; }
+    .sh-p { background: var(--blue); color: var(--crust); padding: 0 10px; margin-right: 18px; }
+    .sh-a { color: var(--green); margin-right: 18px; }
+    .sh-out { color: var(--sub); }
+    .sh-star { color: var(--mauve); }
+    .sh-star i { color: var(--yellow); font-style: normal; }
+    #sh-xp { position: absolute; right: 150px; top: 100px; background: var(--green); color: var(--crust); font-weight: 700; font-size: 34px; padding: 6px 18px; }
+  </style>
+  <div id="root" data-composition-id="shell" data-width="1920" data-height="1080">
+    <p id="sh-crumb">learn / linux / <b>Where am I</b></p>
+    <div id="sh-term">
+      <div id="sh-l1"><span class="sh-p">~</span><span class="sh-a">❯</span><span class="sh1-c">p</span><span class="sh1-c">w</span><span class="sh1-c">d</span></div>
+      <div id="sh-o1" class="sh-out">/home/you</div>
+      <div id="sh-s1" class="sh-star"><i>★★★</i> Print the folder you are in.</div>
+      <div id="sh-l2"><span class="sh-p">~</span><span class="sh-a">❯</span><span class="sh2-c">l</span><span class="sh2-c">s</span></div>
+      <div id="sh-o2" class="sh-out">fruits.txt  logs/  notes/  projects/</div>
+      <div id="sh-l3"><span class="sh-p">~</span><span class="sh-a">❯</span><span class="sh3-c">c</span><span class="sh3-c">d</span><span class="sh3-c"> </span><span class="sh3-c">n</span><span class="sh3-c">o</span><span class="sh3-c">t</span><span class="sh3-c">e</span><span class="sh3-c">s</span></div>
+      <div id="sh-s3" class="sh-star"><i>★★★</i> Go into the notes folder.</div>
+    </div>
+    <div id="sh-xp">+30 xp</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const show = (sel, t) => tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t);
+    const type = (cls, t, gap = 0.07) => tl.fromTo('.' + cls + '-c', { opacity: 0 }, { opacity: 1, duration: 0.01, stagger: gap }, t);
+    tl.fromTo('#sh-crumb', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' }, 0);
+    show('#sh-l1', 0.15); type('sh1', 0.3);
+    show('#sh-o1', 0.75); show('#sh-s1', 0.95);
+    show('#sh-l2', 1.2); type('sh2', 1.35);
+    show('#sh-o2', 1.7);
+    show('#sh-l3', 1.95); type('sh3', 2.1, 0.06);
+    show('#sh-s3', 2.75);
+    tl.fromTo('#sh-xp', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.2, ease: 'back.out(2)' }, 2.8);
+    tl.to('#sh-xp', { opacity: 0, duration: 0.25 }, 3.3);
+    window.__timelines['shell'] = tl;
+  </script>
+</template>

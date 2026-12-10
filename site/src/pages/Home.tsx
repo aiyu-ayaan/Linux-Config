@@ -17,13 +17,8 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        <h1>
-          A Linux desktop
-          <br />
-          you drive from
-          <br />
-          the keyboard.
-        </h1>
+        <div className="hero-text">
+        <h1>A Linux desktop you drive from the keyboard.</h1>
         <p className="lede">
           Everything that makes this laptop mine, in one repo: a terminal-style GNOME shell, a zsh that
           finishes my sentences, Neovim with VS Code keys, one colour palette for every tool. Each folder
@@ -33,7 +28,21 @@ export default function Home() {
           This page works the same way. Press <kbd>2</kbd> to start learning, <kbd>3</kbd> for the
           Neovim tutorial, <kbd>?</kbd> for every key.
         </p>
-        <Copy text="git clone https://github.com/aiyu-ayaan/Linux-Config && cd Linux-Config" />
+        <Copy text="git clone https://github.com/aiyu-ayaan/Linux-Config" />
+        </div>
+        <figure className="film">
+          <video
+            src="./intro.mp4"
+            poster="./intro-poster.jpg"
+            muted
+            loop
+            playsInline
+            controls
+            autoPlay={!matchMedia('(prefers-reduced-motion: reduce)').matches}
+            aria-label="14-second intro: the desktop's statusline, a Linux task in the practice shell, a Vim puzzle solved in three keys, a stage cleared."
+          />
+          <figcaption>Made with HyperFrames from the site's own pieces.</figcaption>
+        </figure>
       </section>
 
       <section className="kits" aria-labelledby="kits-h">
