@@ -1,24 +1,52 @@
-import { useState } from 'react'
-import { level, reset, useProgress } from '../lib/progress'
-import { LINUX } from '../learn/linuxStages'
-import { VIM } from '../learn/vimStages'
-import { BADGES, earned, stageStars, unlocked } from '../learn/badges'
+import { useEffect, useState } from 'react'
+import { level, reset, useProgress, type Progress } from '../lib/progress'
+import { BADGES, earned } from '../learn/badges'
+import { COURSES, courseById, courseStars, kindOf, moduleOpen, starsOf, itemsOf, titleOf, type Course } from '../learn/courses'
 import ShellGame from '../learn/ShellGame'
 import VimGame from '../learn/VimGame'
+import LessonGame from '../learn/LessonGame'
 
-export default function Learn({ rest }: { rest: string[] }) {
-  const [track, n] = rest
-  const s = Number(n)
-  const p = useProgress()
-  if ((track === 'linux' || track === 'vim') && Number.isInteger(s)) {
-    const list = track === 'linux' ? LINUX : VIM
-    if (s >= 0 && s < list.length && unlocked(p, track, s))
-      return track === 'linux' ? <ShellGame key={s} stage={s} /> : <VimGame key={s} stage={s} />
-  }
-  return <Map />
+/** routes from before the courses: #/learn/vim/N is now a module of the Neovim course */
+function legacy(rest: string[]): string | null {
+  if (rest[0] !== 'vim') return null
+  const at = courseById('neovim')!.modules.findIndex((m) => m.kind === 'vim' && m.stage === Number(rest[1]))
+  return `#/learn/neovim${at >= 0 ? '/' + at : ''}`
 }
 
-function Map() {
+export default function Learn({ rest }: { rest: string[] }) {
+  const p = useProgress()
+  const to = legacy(rest)
+  useEffect(() => {
+    if (to) location.replace(to)
+  }, [to])
+  if (to) return null
+
+  const c = courseById(rest[0])
+  if (!c) return <Hub />
+  const i = Number(rest[1])
+  if (rest[1] === undefined || !Number.isInteger(i) || !c.modules[i] || !moduleOpen(p, c, i)) return <CoursePage c={c} />
+
+  const m = c.modules[i]
+  const nav = { back: `#/learn/${c.id}`, course: c.title, n: i, next: i + 1 < c.modules.length ? `#/learn/${c.id}/${i + 1}` : null }
+  const key = `${c.id}/${i}`
+  if (m.kind === 'shell') return <ShellGame key={key} stage={m.stage} nav={nav} />
+  if (m.kind === 'vim') return <VimGame key={key} stage={m.stage} nav={nav} />
+  return <LessonGame key={key} lesson={m.lesson} nav={nav} />
+}
+
+/** one cell per module: cleared, started, open or locked */
+function Strip({ c, p }: { c: Course; p: Progress }) {
+  return (
+    <ol className="strip" aria-hidden>
+      {c.modules.map((m, i) => {
+        const s = starsOf(p, itemsOf(m))
+        return <li key={i} className={s.cleared ? 'cleared' : s.got ? 'started' : moduleOpen(p, c, i) ? 'open' : ''} />
+      })}
+    </ol>
+  )
+}
+
+function Hub() {
   const p = useProgress()
   const lv = level(p.xp)
   const have = earned(p)
@@ -28,9 +56,8 @@ function Map() {
         <div>
           <h1>Learn</h1>
           <p className="lede">
-            Two tracks, a few minutes per stage. The Linux track is a shell with a pretend file system,
-            so nothing you type can hurt this computer. The Vim track is a small Vim: reach the target
-            text in as few keys as you can.
+            Three courses, a few minutes per module. Some modules you play in a pretend shell or a small Vim, some you read
+            and check with a quiz. Every module pays XP; clear one to open the next.
           </p>
         </div>
         <div className="card">
@@ -47,10 +74,27 @@ function Map() {
         </div>
       </section>
 
-      <div className="tracks">
-        <Track name="linux" title="Linux" blurb="The shell, from pwd to pipes and processes." stages={LINUX.map((x) => x.title)} />
-        <Track name="vim" title="Vim" blurb="Modes, motions, text objects, macros. The keys the Neovim kit is built on." stages={VIM.map((x) => x.title)} />
-      </div>
+      <ul className="courses">
+        {COURSES.map((c) => {
+          const s = courseStars(p, c)
+          const next = s.next >= 0 ? c.modules[s.next] : null
+          return (
+            <li key={c.id}>
+              <a className="course" href={`#/learn/${c.id}`}>
+                <h2>{c.title}</h2>
+                <p>{c.blurb}</p>
+                <Strip c={c} p={p} />
+                <p className="course-foot">
+                  <span>
+                    {s.done} of {c.modules.length} modules, ★ {s.got}/{s.max}
+                  </span>
+                  <span className="go">{next ? `${s.done ? 'continue' : 'start'}: ${titleOf(next)}` : 'all clear'}</span>
+                </p>
+              </a>
+            </li>
+          )
+        })}
+      </ul>
 
       <section className="badges" aria-labelledby="badges-h">
         <h2 id="badges-h">
@@ -71,39 +115,44 @@ function Map() {
   )
 }
 
-function Track({ name, title, blurb, stages }: { name: 'linux' | 'vim'; title: string; blurb: string; stages: string[] }) {
+function CoursePage({ c }: { c: Course }) {
   const p = useProgress()
+  const s = courseStars(p, c)
   return (
-    <section className="track" aria-labelledby={`t-${name}`}>
-      <h2 id={`t-${name}`}>{title}</h2>
-      <p className="dim">{blurb}</p>
-      <ol>
-        {stages.map((t, i) => {
-          const st = stageStars(p, name, i)
-          const open = unlocked(p, name, i)
-          const state = st.cleared ? 'cleared' : open ? 'open' : 'locked'
+    <div className="page learn">
+      <p className="crumb">
+        <a href="#/learn">learn</a> / {c.title}
+      </p>
+      <h1>{c.title}</h1>
+      <p className="lede">{c.blurb}</p>
+      <Strip c={c} p={p} />
+      <p className="dim">
+        {s.done} of {c.modules.length} modules cleared, ★ {s.got}/{s.max}
+      </p>
+      <ol className="mods">
+        {c.modules.map((m, i) => {
+          const st = s.per[i]
+          const open = moduleOpen(p, c, i)
+          const body = (
+            <>
+              <span className="n">{i + 1}</span>
+              <span className="t">
+                {titleOf(m)}
+                <small>{kindOf(m)}</small>
+              </span>
+              <span className="s" aria-label={open ? `${st.got} of ${st.max} stars` : 'locked'}>
+                {!open ? 'locked' : st.got ? `★ ${st.got}/${st.max}` : 'start'}
+              </span>
+            </>
+          )
           return (
-            <li key={t} className={state}>
-              {open ? (
-                <a href={`#/learn/${name}/${i}`}>
-                  <span className="n">{i + 1}</span>
-                  <span className="t">{t}</span>
-                  <span className="s" aria-label={`${st.got} of ${st.max} stars`}>
-                    {st.got > 0 ? `★ ${st.got}/${st.max}` : 'start'}
-                  </span>
-                </a>
-              ) : (
-                <span className="row" title={`Clear ${stages[i - 1]} first`}>
-                  <span className="n">{i + 1}</span>
-                  <span className="t">{t}</span>
-                  <span className="s">locked</span>
-                </span>
-              )}
+            <li key={i} className={st.cleared ? 'cleared' : open ? 'open' : 'locked'}>
+              {open ? <a href={`#/learn/${c.id}/${i}`}>{body}</a> : <span className="row" title={`Clear ${titleOf(c.modules[i - 1])} first`}>{body}</span>}
             </li>
           )
         })}
       </ol>
-    </section>
+    </div>
   )
 }
 

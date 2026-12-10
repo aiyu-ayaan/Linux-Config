@@ -234,23 +234,71 @@ main { outline: none; min-height: calc(100vh - var(--bar)); }
 .xpbar i { display: block; height: 100%; background: var(--green); transition: width 0.6s ease-out; }
 @media (max-width: 820px) { .player { grid-template-columns: 1fr; gap: 24px; } }
 
-.tracks { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
-@media (max-width: 820px) { .tracks { grid-template-columns: 1fr; } }
-.track h2 { font-size: 1.6rem; margin-bottom: 6px; }
-.track ol { list-style: none; padding: 0; margin: 20px 0 0; border-left: 2px solid var(--s0); }
-.track li > a, .track li > .row {
+.courses { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; background: var(--s0); border: 2px solid var(--s0); }
+.course { display: grid; grid-template-columns: 11rem minmax(0, 1fr) 15rem; grid-template-areas: 't b s' 't f s'; gap: 6px 32px; padding: 24px 28px; background: var(--base); color: var(--text); text-decoration: none; }
+.course:hover { background: var(--mantle); }
+.course h2 { grid-area: t; font-size: 1.9rem; letter-spacing: -0.02em; }
+.course:hover h2 { color: var(--mauve); }
+.course > p:not(.course-foot) { grid-area: b; margin: 0; color: var(--sub); max-width: 60ch; }
+.course .strip { grid-area: s; align-self: center; }
+.course-foot { grid-area: f; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 24px; font: 13px var(--mono); color: var(--ov); }
+.course-foot .go { color: var(--mauve); }
+@media (max-width: 860px) { .course { grid-template-columns: 1fr; grid-template-areas: 't' 'b' 's' 'f'; } }
+
+/* one cell per module, the course as a level map */
+.strip { list-style: none; padding: 0; margin: 12px 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.strip li { width: 14px; height: 14px; box-shadow: inset 0 0 0 1px var(--s1); }
+.strip li.open { box-shadow: inset 0 0 0 2px var(--mauve); }
+.strip li.started { background: var(--yellow); box-shadow: none; }
+.strip li.cleared { background: var(--green); box-shadow: none; }
+
+.mods { list-style: none; padding: 0; margin: 28px 0 0; border-left: 2px solid var(--s0); max-width: 760px; }
+.mods li > a, .mods li > .row {
   display: grid; grid-template-columns: 2.4em 1fr auto; align-items: center; gap: 8px;
   padding: 12px 14px 12px 0; text-decoration: none; color: var(--text); font-family: var(--mono); font-size: 15px;
   margin-left: -2px; border-left: 2px solid transparent;
 }
-.track li > a:hover { background: var(--mantle); border-left-color: var(--mauve); color: var(--text); }
-.track .n { text-align: center; color: var(--ov); }
-.track .s { font-size: 13px; color: var(--ov); }
-.track li.cleared .n { color: var(--crust); background: var(--green); width: 1.8em; margin-left: 0.3em; }
-.track li.cleared .s { color: var(--yellow); }
-.track li.open:not(.cleared) .n { color: var(--mauve); }
-.track li.open:not(.cleared) .s { color: var(--mauve); }
-.track li.locked { opacity: 0.45; }
+.mods li > a:hover { background: var(--mantle); border-left-color: var(--mauve); color: var(--text); }
+.mods .t small { margin-left: 12px; font-size: 12px; color: var(--ov); }
+.mods .n { text-align: center; color: var(--ov); }
+.mods .s { font-size: 13px; color: var(--ov); }
+.mods li.cleared .n { color: var(--crust); background: var(--green); width: 1.8em; margin-left: 0.3em; }
+.mods li.cleared .s { color: var(--yellow); }
+.mods li.open:not(.cleared) .n, .mods li.open:not(.cleared) .s { color: var(--mauve); }
+.mods li.locked { opacity: 0.45; }
+.learn > h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); font-weight: 800; letter-spacing: -0.03em; margin: 8px 0 16px; }
+
+.home-courses { list-style: none; padding: 0; margin: 24px 0 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.home-courses a { display: block; padding: 12px 18px; box-shadow: inset 0 0 0 1px var(--s1); text-decoration: none; color: var(--text); font-family: var(--mono); }
+.home-courses a:hover { box-shadow: inset 0 0 0 1px var(--mauve); color: var(--mauve); }
+
+/* lesson + quiz */
+.reading { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 56px; align-items: start; }
+@media (max-width: 1000px) { .reading { grid-template-columns: 1fr; } }
+.reading .tut-body h1 { margin-top: 8px; }
+.quiz { position: sticky; top: calc(var(--bar) + 24px); background: var(--mantle); border: 1px solid var(--s0); padding: 20px 22px; outline: none; }
+.quiz:focus-visible, .quiz:focus-within { border-color: var(--mauve); }
+.quiz header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.quiz h2 { font-size: 1.1rem; }
+.quiz-dots { list-style: none; padding: 0; margin: 0; display: flex; gap: 4px; flex-wrap: wrap; }
+.quiz-dots button { font: 12px var(--mono); min-width: 1.9em; padding: 2px 4px; background: none; border: 1px solid var(--s1); color: var(--ov); cursor: pointer; }
+.quiz-dots button.on { border-color: var(--mauve); color: var(--mauve); }
+.quiz-q { font-size: 1.15rem; margin: 18px 0 12px; }
+.quiz-opts { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.quiz-opts button { width: 100%; text-align: left; display: flex; gap: 12px; align-items: baseline; padding: 10px 12px; background: var(--base); border: 1px solid var(--s0); color: var(--text); font: inherit; cursor: pointer; }
+.quiz-opts button:hover { border-color: var(--s1); }
+.quiz-opts button.right { border-color: var(--green); background: color-mix(in srgb, var(--green) 12%, var(--base)); }
+.quiz-opts button.wrong { border-color: var(--red); opacity: 0.6; text-decoration: line-through; cursor: default; }
+.quiz-foot { min-height: 3em; margin: 14px 0 0; color: var(--sub); }
+
+/* keys page */
+.keys header { max-width: 76ch; }
+.keys h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 16px; }
+.keys section { padding-top: 40px; scroll-margin-top: calc(var(--bar) + 56px); max-width: 900px; }
+.keys h2 { font-size: 1.6rem; color: var(--mauve); }
+.keys h3 { font-size: 1.05rem; margin: 24px 0 6px; color: var(--sub); }
+.keys-toc { display: flex; gap: 20px; font: 14px var(--mono); }
+.keys-toc a { color: var(--sub); }
 
 .badges { margin-top: 64px; }
 .badges h2 { font-size: 1.3rem; margin-bottom: 16px; }

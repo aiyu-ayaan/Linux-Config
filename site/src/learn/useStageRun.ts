@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { getProgress, level, solve, useProgress } from '../lib/progress'
-import { earned, stageStars } from './badges'
+import { earned } from './badges'
+import { starsOf } from './courses'
 
 export type Cleared = { got: number; max: number; xp: number; newBadges: string[]; levelUp: string | null }
 
@@ -8,11 +9,11 @@ export type Cleared = { got: number; max: number; xp: number; newBadges: string[
  * Shared bookkeeping for a stage: pay XP for a solved item, and report a "stage cleared" moment
  * the first time every item in the stage is done during this visit.
  */
-export function useStageRun(track: 'linux' | 'vim', stage: number) {
+export function useStageRun(items: string[]) {
   const progress = useProgress()
   const startBadges = useRef(earned(progress))
   const startLevel = useRef(level(progress.xp).n)
-  const wasCleared = useRef(stageStars(progress, track, stage).cleared)
+  const wasCleared = useRef(starsOf(progress, items).cleared)
   const [gained, setGained] = useState(0)
   const [cleared, setCleared] = useState<Cleared | null>(null)
   const [toast, setToast] = useState<{ text: string; n: number } | null>(null)
@@ -23,7 +24,7 @@ export function useStageRun(track: 'linux' | 'vim', stage: number) {
     setGained(total)
     setToast({ text: xp ? `+${xp} xp` : 'solved (no new stars)', n: Date.now() })
     const p = getProgress()
-    const st = stageStars(p, track, stage)
+    const st = starsOf(p, items)
     if (st.cleared && !wasCleared.current) {
       wasCleared.current = true
       const lv = level(p.xp)

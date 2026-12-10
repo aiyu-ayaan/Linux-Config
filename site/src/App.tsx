@@ -4,11 +4,13 @@ import Statusline from './components/Statusline'
 import KeySheet from './components/KeySheet'
 import Home from './pages/Home'
 import Learn from './pages/Learn'
-import Nvim from './pages/Nvim'
+import Keys from './pages/Keys'
 
 export default function App() {
   const [page = 'home', ...rest] = useRoute()
   const [sheet, setSheet] = useState(false)
+  // the old tutorial page is now the Neovim course
+  if (page === 'nvim') location.replace('#/learn/neovim')
 
   // The same layer as the desktop: number keys are workspaces, ? is Super+/.
   useEffect(() => {
@@ -30,7 +32,7 @@ export default function App() {
       </a>
       <Statusline page={page} onKeys={() => setSheet(true)} />
       <main id="main" tabIndex={-1}>
-        {page === 'learn' ? <Learn rest={rest} /> : page === 'nvim' ? <Nvim /> : <Home />}
+        {page === 'learn' ? <Learn rest={rest} /> : page === 'keys' ? <Keys /> : <Home />}
       </main>
       {sheet && <KeySheet onClose={() => setSheet(false)} />}
     </>

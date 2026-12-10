@@ -10,11 +10,12 @@ The site at https://aiyu-ayaan.github.io/Linux-Config/. React + TypeScript on Vi
 | Path | What it is |
 |---|---|
 | `src/pages/Home.tsx`, `src/data/kits.tsx` | The kit showcase and its demos (`src/components/`) |
-| `src/pages/Learn.tsx` | The stage map; progress, XP and badges in `src/lib/progress.ts` and `src/learn/badges.ts` |
+| `src/pages/Learn.tsx` | Course hub, course pages and the module player. Courses and their module order are in `src/learn/courses.ts`; progress, XP and badges in `src/lib/progress.ts` and `src/learn/badges.ts` |
+| `src/learn/lessons.tsx`, `src/learn/quiz.ts` | Read-and-quiz modules. Key quizzes are generated from the shortcut tables, so they follow the docs |
 | `src/learn/shell.ts` | Pretend zsh over an in-memory file system, for the Linux track |
 | `src/learn/vim.ts` | A small Vim (normal, insert, visual, search, `:` modes) for the Vim track |
 | `src/learn/linuxStages.ts`, `src/learn/vimStages.ts` | Stage content. `stages.test.ts` replays every answer, so a broken stage fails the build |
-| `src/pages/Nvim.tsx` | The Neovim tutorial; its key tables are read from `../nvim/*.md` and `../shortcut.md` |
+| `src/pages/Keys.tsx` | Every key on one page, read from `../shortcut.md` and `../nvim/shortcuts.md` |
 | `film/` | The intro film (HyperFrames). `npx hyperframes preview` in that folder to edit, then render and copy the MP4 to `public/intro.mp4` |
 
-Keys work like the desktop: `1` `2` `3` switch pages, `?` shows the key sheet.
+Keys work like the desktop: `1` `2` `3` switch pages (home, learn, keys), `?` shows the key sheet.

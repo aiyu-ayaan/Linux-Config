@@ -3,6 +3,7 @@ import { Vim } from './vim'
 import { VIM, starsFor } from './vimStages'
 import { ids } from './badges'
 import { useStageRun } from './useStageRun'
+import { itemsOf, type Nav } from './courses'
 import StageClear from './StageClear'
 
 const MODE_LABEL = { normal: 'NORMAL', insert: 'INSERT', visual: 'VISUAL', vline: 'V-LINE', cmd: 'COMMAND', search: 'SEARCH' }
@@ -22,9 +23,9 @@ function translate(e: React.KeyboardEvent, mode: string): string | null {
   return null // Shift, Control, CapsLock and the rest: not keystrokes
 }
 
-export default function VimGame({ stage }: { stage: number }) {
+export default function VimGame({ stage, nav }: { stage: number; nav: Nav }) {
   const st = VIM[stage]
-  const { progress, award, cleared, closeCleared, toast } = useStageRun('vim', stage)
+  const { progress, award, cleared, closeCleared, toast } = useStageRun(itemsOf({ kind: 'vim', stage }))
   const [idx, setIdx] = useState(() => {
     const open = st.challenges.findIndex((_, i) => !progress.done[ids.vim(stage, i)])
     return open < 0 ? 0 : open
@@ -84,7 +85,7 @@ export default function VimGame({ stage }: { stage: number }) {
     <div className="play">
       <aside className="lesson">
         <p className="crumb">
-          <a href="#/learn">learn</a> / vim / stage {stage + 1}
+          <a href="#/learn">learn</a> / <a href={nav.back}>{nav.course}</a> / {nav.n + 1}
         </p>
         <h1>{st.title}</h1>
         <p>{st.intro}</p>
@@ -200,7 +201,7 @@ export default function VimGame({ stage }: { stage: number }) {
       </section>
 
       {cleared && (
-        <StageClear title={st.title} {...cleared} next={stage + 1 < VIM.length ? `#/learn/vim/${stage + 1}` : null} onClose={closeCleared} />
+        <StageClear title={st.title} {...cleared} next={nav.next} back={nav.back} onClose={closeCleared} />
       )}
     </div>
   )

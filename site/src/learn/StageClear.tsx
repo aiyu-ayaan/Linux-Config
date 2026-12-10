@@ -9,11 +9,12 @@ type Props = {
   newBadges: string[]
   levelUp: string | null
   next: string | null
+  back: string
   onClose: () => void
 }
 
 /** The one celebration on the site: shown when the last item of a stage is solved. */
-export default function StageClear({ title, got, max, xp, newBadges, levelUp, next, onClose }: Props) {
+export default function StageClear({ title, got, max, xp, newBadges, levelUp, next, back, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     // no close() on cleanup: StrictMode's re-run would fire onClose and dismiss it at once
@@ -22,7 +23,7 @@ export default function StageClear({ title, got, max, xp, newBadges, levelUp, ne
   }, [])
   return (
     <dialog ref={ref} className="clear" onClose={onClose} aria-labelledby="clear-h">
-      <p className="clear-k">stage cleared</p>
+      <p className="clear-k">cleared</p>
       <h2 id="clear-h">{title}</h2>
       <p className="clear-stars" aria-label={`${got} of ${max} stars`}>
         {Array.from({ length: max }, (_, i) => (
@@ -58,11 +59,11 @@ export default function StageClear({ title, got, max, xp, newBadges, levelUp, ne
       <div className="clear-actions">
         {next && (
           <a className="btn" href={next} onClick={onClose} autoFocus>
-            Next stage
+            Next
           </a>
         )}
-        <a className={next ? 'btn ghost' : 'btn'} href="#/learn" onClick={onClose}>
-          Back to the map
+        <a className={next ? 'btn ghost' : 'btn'} href={back} onClick={onClose}>
+          Back to the course
         </a>
       </div>
     </dialog>

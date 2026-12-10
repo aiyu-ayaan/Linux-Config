@@ -3,13 +3,14 @@ import { COMMANDS, Shell, type Dir } from './shell'
 import { LINUX } from './linuxStages'
 import { ids } from './badges'
 import { useStageRun } from './useStageRun'
+import { itemsOf, type Nav } from './courses'
 import StageClear from './StageClear'
 
 type Line = { kind: 'in'; where: string; text: string } | { kind: 'out'; text: string; ok: boolean } | { kind: 'note'; text: string }
 
-export default function ShellGame({ stage }: { stage: number }) {
+export default function ShellGame({ stage, nav }: { stage: number; nav: Nav }) {
   const st = LINUX[stage]
-  const { progress, award, cleared, closeCleared, toast } = useStageRun('linux', stage)
+  const { progress, award, cleared, closeCleared, toast } = useStageRun(itemsOf({ kind: 'shell', stage }))
   // start on the first task not yet solved in an earlier visit
   const [task, setTask] = useState(() => {
     const open = st.tasks.findIndex((_, i) => !progress.done[ids.linux(stage, i)])
@@ -97,7 +98,7 @@ export default function ShellGame({ stage }: { stage: number }) {
     <div className="play">
       <aside className="lesson">
         <p className="crumb">
-          <a href="#/learn">learn</a> / linux / stage {stage + 1}
+          <a href="#/learn">learn</a> / <a href={nav.back}>{nav.course}</a> / {nav.n + 1}
         </p>
         <h1>{st.title}</h1>
         <p>{st.intro}</p>
@@ -137,7 +138,9 @@ export default function ShellGame({ stage }: { stage: number }) {
             )}
           </div>
         ) : (
-          <p className="ok">Every task in this stage is done.</p>
+          <p className="ok">
+            Every task in this stage is done. {nav.next && <a href={nav.next}>Next module</a>}
+          </p>
         )}
       </aside>
 
@@ -177,7 +180,7 @@ export default function ShellGame({ stage }: { stage: number }) {
         <StageClear
           title={st.title}
           {...cleared}
-          next={stage + 1 < LINUX.length ? `#/learn/linux/${stage + 1}` : null}
+          next={nav.next} back={nav.back}
           onClose={closeCleared}
         />
       )}

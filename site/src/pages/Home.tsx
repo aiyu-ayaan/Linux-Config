@@ -1,3 +1,4 @@
+import { COURSES } from '../learn/courses'
 import { useState } from 'react'
 import { KITS } from '../data/kits'
 
@@ -25,8 +26,8 @@ export default function Home() {
           is a kit you can copy to another machine and run.
         </p>
         <p className="keys-hint">
-          This page works the same way. Press <kbd>2</kbd> to start learning, <kbd>3</kbd> for the
-          Neovim tutorial, <kbd>?</kbd> for every key.
+          This page works the same way. Press <kbd>2</kbd> to start learning, <kbd>3</kbd> for every
+          key, <kbd>?</kbd> for this site's own keys.
         </p>
         <Copy text="git clone https://github.com/aiyu-ayaan/Linux-Config" />
         </div>
@@ -69,16 +70,22 @@ export default function Home() {
         ))}
       </section>
 
-      <section className="next">
-        <h2>Learn the keys by playing</h2>
+      <section className="next" aria-labelledby="learn-h">
+        <h2 id="learn-h">Then learn to drive it</h2>
         <p>
-          New to the terminal or to Vim? The learn page has two tracks in short stages: a shell with a
-          pretend file system where you can break nothing, and a Vim editor where every puzzle has a par.
+          Three short courses teach what the kits assume you know. You play most of it: a shell with a
+          pretend file system, a small Vim where every puzzle has a par, quizzes on the desktop keys.
           Progress stays in this browser.
         </p>
-        <a className="btn" href="#/learn">
-          Start the first stage
-        </a>
+        <ul className="home-courses">
+          {COURSES.map((c) => (
+            <li key={c.id}>
+              <a href={`#/learn/${c.id}`}>
+                <b>{c.title}</b> <span className="dim">{c.modules.length} modules</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <footer className="foot">

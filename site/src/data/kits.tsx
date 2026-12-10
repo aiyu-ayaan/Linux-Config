@@ -48,7 +48,7 @@ export const KITS: Kit[] = [
       'root-owned files save through a polkit dialog, no sudo',
     ],
     install: 'bash nvim/install.sh',
-    doc: '#/nvim',
+    doc: '#/learn/neovim',
     demo: <NvimDemo />,
   },
   {

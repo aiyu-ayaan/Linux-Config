@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 
 const KEYS: [string, string][] = [
-  ['1  2  3', 'home, learn, nvim'],
+  ['1  2  3', 'home, learn, keys'],
   ['?', 'this sheet'],
   ['Esc', 'close this sheet'],
   ['Tab', 'move between links and demos'],

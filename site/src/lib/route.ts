@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 export const PAGES = [
   { key: '1', path: 'home', label: 'home' },
   { key: '2', path: 'learn', label: 'learn' },
-  { key: '3', path: 'nvim', label: 'nvim' },
+  { key: '3', path: 'keys', label: 'keys' },
 ] as const
 
 export type Path = (typeof PAGES)[number]['path']
