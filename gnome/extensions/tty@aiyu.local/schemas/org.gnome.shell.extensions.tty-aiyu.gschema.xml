@@ -21,6 +21,14 @@
       <default><![CDATA[['<Super>k']]]></default>
       <summary>Focus the previous window on this workspace</summary>
     </key>
+    <key name="window-hints" type="as">
+      <default><![CDATA[['<Super>g']]]></default>
+      <summary>Label every window on this workspace with a letter; type it to focus</summary>
+    </key>
+    <key name="scratchpad" type="as">
+      <default><![CDATA[['<Super><Shift>Return']]]></default>
+      <summary>Show or hide the drop-down scratchpad terminal</summary>
+    </key>
     <key name="snip-area" type="as">
       <default><![CDATA[['<Super><Shift>s', '<Shift>Print']]]></default>
       <summary>Freeze the screen and snip an area to the clipboard and ~/Pictures/Screenshots</summary>

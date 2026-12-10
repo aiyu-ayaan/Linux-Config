@@ -9,7 +9,8 @@ The Note column marks bindings added with the tty rework (2026-12-09) as *new*, 
 |---|---|---|
 | `Super+Return` | Terminal (GNOME Terminal) | new |
 | `Ctrl+Alt+T` | Terminal |  |
-| `Super+Space` / `Alt+Space` | App launcher (rofi) | `Alt+Space` moved from overview |
+| `Super+Space` / `Alt+Space` | Command palette (rofi): windows, apps, commands and these shortcuts | `Alt+Space` moved from overview; palette new |
+| `Super+Shift+Return` | Scratchpad terminal: drop-down, show / hide, keeps its state | new |
 | `Super+B` | Default web browser | new |
 | `Super+E` | Files |  |
 | `Alt+F2` | Run a command |  |
@@ -26,6 +27,7 @@ The Note column marks bindings added with the tty rework (2026-12-09) as *new*, 
 | `Super+Minus` | Minimise | moved from `Super+H` |
 | `Super+H` / `Super+L` | Focus window to the left / right | new |
 | `Super+J` / `Super+K` | Focus next / previous window on this workspace | new |
+| `Super+G` | Window hints: type a window's letter to focus it, Esc cancels | new |
 | `Super+Left` / `Super+Right` | Snap left / right, then to the next monitor |  |
 | `Super+Up` | Maximise |  |
 | `Super+Down` | Restore, then minimise |  |

@@ -1,4 +1,5 @@
-// Keyboard layer: focus windows by direction or in order, and the Super+/ shortcut sheet.
+// Keyboard layer: focus windows by direction or in order, window hints, the scratchpad terminal
+// and the Super+/ shortcut sheet.
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -34,6 +35,94 @@ function focusCycle(step) {
         return;
     const i = wins.indexOf(global.display.focus_window);
     wins[(i + step + wins.length) % wins.length].activate(global.get_current_time());
+}
+
+// Super+G: a letter on every window of this workspace; typing it focuses that window.
+const HINT_KEYS = 'asdfjklghqweruiopzxcvbnmty';
+
+function showHints() {
+    // shortcut: only the first 26 windows get a letter; add two-letter hints if that is ever too few
+    const wins = candidates().slice(0, HINT_KEYS.length);
+    if (!wins.length)
+        return;
+    const overlay = new St.Widget({reactive: true, can_focus: true, x: 0, y: 0,
+        width: global.stage.width, height: global.stage.height});
+    const targets = new Map();
+    wins.forEach((w, i) => {
+        const r = w.get_frame_rect();
+        const badge = new St.Label({style_class: 'tty-hint', text: HINT_KEYS[i]});
+        overlay.add_child(badge);
+        // centre once the label knows its size
+        badge.set_position(r.x + r.width / 2 - 20, r.y + r.height / 2 - 20);
+        targets.set(HINT_KEYS[i], w);
+    });
+    Main.layoutManager.uiGroup.add_child(overlay);
+    const grab = Main.pushModal(overlay);
+    if ((grab.get_seat_state() & Clutter.GrabState.KEYBOARD) === 0) {
+        Main.popModal(grab);
+        overlay.destroy();
+        return;
+    }
+    overlay.grab_key_focus();
+    const close = () => {
+        Main.popModal(grab);
+        overlay.destroy();
+    };
+    overlay.connect('key-press-event', (_a, event) => {
+        const ch = String.fromCodePoint(event.get_key_unicode() || 32).toLowerCase();
+        const win = targets.get(ch);
+        close();
+        win?.activate(global.get_current_time());
+        return Clutter.EVENT_STOP;
+    });
+    overlay.connect('button-press-event', () => {
+        close();
+        return Clutter.EVENT_STOP;
+    });
+}
+
+// Super+Shift+Return: one drop-down GNOME Terminal, found by its X11 window role (zsh rewrites titles).
+const SCRATCH_ROLE = 'tty-scratchpad';
+
+function placeScratch(win) {
+    const area = Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex);
+    const w = Math.round(area.width * 0.7), h = Math.round(area.height * 0.45);
+    if (win.get_maximized())
+        win.unmaximize(Meta.MaximizeFlags.BOTH);
+    win.move_resize_frame(true, area.x + Math.round((area.width - w) / 2), area.y, w, h);
+    win.make_above();
+    win.change_workspace(global.workspace_manager.get_active_workspace());
+}
+
+function toggleScratch() {
+    const win = global.display.list_all_windows().find(w => w.get_role() === SCRATCH_ROLE);
+    if (!win) {
+        // First press: start it, then place it once it maps.
+        const id = global.display.connect('window-created', (_d, w) => {
+            if (w.get_role() !== SCRATCH_ROLE)
+                return;
+            global.display.disconnect(id);
+            const shown = w.connect('shown', () => {
+                w.disconnect(shown);
+                placeScratch(w);
+                w.activate(global.get_current_time());
+            });
+        });
+        try {
+            GLib.spawn_command_line_async(`gnome-terminal --window --role=${SCRATCH_ROLE} --title=scratchpad`);
+        } catch (e) {
+            global.display.disconnect(id);
+            logError(e, 'tty: scratchpad');
+        }
+        return;
+    }
+    if (win.has_focus() && !win.minimized) {
+        win.minimize();
+        return;
+    }
+    win.unminimize();
+    placeScratch(win);
+    win.activate(global.get_current_time());
 }
 
 export function showCheatsheet(path) {
@@ -87,6 +176,8 @@ export class Keys {
         add('focus-right', () => focusDirection(1));
         add('focus-next', () => focusCycle(1));
         add('focus-prev', () => focusCycle(-1));
+        add('window-hints', showHints);
+        add('scratchpad', toggleScratch);
     }
 
     destroy() {

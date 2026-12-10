@@ -277,3 +277,8 @@ stage,
   border-radius: 2px; }
 .tty-card-button:hover, .tty-card-button:focus { background-color: #313244; color: #cba6f7; }
 .toggle-switch.toggle-switch:checked { background-color: #cba6f7; }
+
+/* ---- window hints (Super+G) --------------------------------------------------------- */
+.tty-hint { font-family: "JetBrains Mono", monospace; font-size: 20pt; font-weight: 700;
+  color: #11111b; background-color: #cba6f7; padding: 2px 12px; border-radius: 0;
+  box-shadow: 0 0 0 2px #11111b; }
