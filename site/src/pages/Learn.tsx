@@ -5,19 +5,20 @@ import { COURSES, courseById, courseStars, kindOf, moduleOpen, starsOf, itemsOf,
 import ShellGame from '../learn/ShellGame'
 import VimGame from '../learn/VimGame'
 import LessonGame from '../learn/LessonGame'
+import { go, href } from '../lib/route'
 
-/** routes from before the courses: #/learn/vim/N is now a module of the Neovim course */
+/** routes from before the courses: learn/vim/N is now a module of the Neovim course */
 function legacy(rest: string[]): string | null {
   if (rest[0] !== 'vim') return null
   const at = courseById('neovim')!.modules.findIndex((m) => m.kind === 'vim' && m.stage === Number(rest[1]))
-  return `#/learn/neovim${at >= 0 ? '/' + at : ''}`
+  return `learn/neovim${at >= 0 ? '/' + at : ''}`
 }
 
 export default function Learn({ rest }: { rest: string[] }) {
   const p = useProgress()
   const to = legacy(rest)
   useEffect(() => {
-    if (to) location.replace(to)
+    if (to) go(to, true)
   }, [to])
   if (to) return null
 
@@ -27,7 +28,7 @@ export default function Learn({ rest }: { rest: string[] }) {
   if (rest[1] === undefined || !Number.isInteger(i) || !c.modules[i] || !moduleOpen(p, c, i)) return <CoursePage c={c} />
 
   const m = c.modules[i]
-  const nav = { back: `#/learn/${c.id}`, course: c.title, n: i, next: i + 1 < c.modules.length ? `#/learn/${c.id}/${i + 1}` : null }
+  const nav = { back: href(`learn/${c.id}`), course: c.title, n: i, next: i + 1 < c.modules.length ? href(`learn/${c.id}/${i + 1}`) : null }
   const key = `${c.id}/${i}`
   if (m.kind === 'shell') return <ShellGame key={key} stage={m.stage} nav={nav} />
   if (m.kind === 'vim') return <VimGame key={key} stage={m.stage} nav={nav} />
@@ -80,7 +81,7 @@ function Hub() {
           const next = s.next >= 0 ? c.modules[s.next] : null
           return (
             <li key={c.id}>
-              <a className="course" href={`#/learn/${c.id}`}>
+              <a className="course" href={href(`learn/${c.id}`)}>
                 <h2>{c.title}</h2>
                 <p>{c.blurb}</p>
                 <Strip c={c} p={p} />
@@ -121,7 +122,7 @@ function CoursePage({ c }: { c: Course }) {
   return (
     <div className="page learn">
       <p className="crumb">
-        <a href="#/learn">learn</a> / {c.title}
+        <a href={href('learn')}>learn</a> / {c.title}
       </p>
       <h1>{c.title}</h1>
       <p className="lede">{c.blurb}</p>
@@ -147,7 +148,7 @@ function CoursePage({ c }: { c: Course }) {
           )
           return (
             <li key={i} className={st.cleared ? 'cleared' : open ? 'open' : 'locked'}>
-              {open ? <a href={`#/learn/${c.id}/${i}`}>{body}</a> : <span className="row" title={`Clear ${titleOf(c.modules[i - 1])} first`}>{body}</span>}
+              {open ? <a href={href(`learn/${c.id}/${i}`)}>{body}</a> : <span className="row" title={`Clear ${titleOf(c.modules[i - 1])} first`}>{body}</span>}
             </li>
           )
         })}

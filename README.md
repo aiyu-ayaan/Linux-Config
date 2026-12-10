@@ -3,7 +3,7 @@
 Personal Linux setup kits and notes (Linux Mint / Cinnamon / GNOME on X11). Each kit is self-contained:
 copy the folder to another machine and run its installer. No root needed unless noted.
 
-**Website: [aiyu-ayaan.github.io/Linux-Config](https://aiyu-ayaan.github.io/Linux-Config/)**: each kit with a demo you can
+**Website: [learn.aiyu.co.in](https://learn.aiyu.co.in/)**: each kit with a demo you can
 drive, a Learn page that teaches Linux and Vim in short stages, and a full tutorial for the Neovim kit. Source in
 [`site/`](site/) (React + TypeScript, `npm run dev`); deployed by `.github/workflows/pages.yml`.
 

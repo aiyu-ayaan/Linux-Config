@@ -1,6 +1,8 @@
 # Website
 
-The site at https://aiyu-ayaan.github.io/Linux-Config/. React + TypeScript on Vite, no router or UI library.
+The site at https://learn.aiyu.co.in/ (GitHub Pages, custom domain). React + TypeScript on Vite, no router or UI library.
+
+Routes are real paths (`/learn/linux/`). The indexable pages, with their titles and descriptions, are listed once in `src/lib/seo.ts`. The `seo` plugin in `vite.config.ts` writes an `index.html` for each, plus `sitemap.xml`, `robots.txt` and a `404.html` that serves module pages such as `/learn/linux/3/`. Old `#/...` links redirect to the path form.
 
     npm install
     npm run dev       # http://localhost:5173

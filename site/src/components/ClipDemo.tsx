@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 const HISTORY = [
   'git push origin master',
-  'https://github.com/aiyu-ayaan/Linux-Config',
+  'https://github.com/aiyu-ayaan/tty-desktop',
   '#cba6f7',
   'sudo bash perf/apply.sh --undo',
   'bash nvim/install.sh',

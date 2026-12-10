@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { href } from '../lib/route'
 import { inline } from '../components/RefTable'
 import { ids, type Nav } from './courses'
 import type { Lesson } from './lessons'
@@ -38,7 +39,7 @@ export default function LessonGame({ lesson, nav }: { lesson: Lesson; nav: Nav }
     <div className="page reading">
       <article className="tut-body">
         <p className="crumb">
-          <a href="#/learn">learn</a> / <a href={nav.back}>{nav.course}</a> / {nav.n + 1}
+          <a href={href('learn')}>learn</a> / <a href={nav.back}>{nav.course}</a> / {nav.n + 1}
         </p>
         <h1>{lesson.title}</h1>
         {lesson.body()}

@@ -29,7 +29,7 @@ export default function KeySheet({ onClose }: { onClose: () => void }) {
       </dl>
       <p>
         The desktop's own sheet (every GNOME, tty and Neovim binding) is <code>Super+/</code>, from{' '}
-        <a href="https://github.com/aiyu-ayaan/Linux-Config/blob/master/shortcut.md">shortcut.md</a>.
+        <a href="https://github.com/aiyu-ayaan/tty-desktop/blob/master/shortcut.md">shortcut.md</a>.
       </p>
       <form method="dialog">
         <button>close</button>

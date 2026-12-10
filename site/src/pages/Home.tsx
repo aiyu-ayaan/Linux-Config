@@ -1,6 +1,7 @@
 import { COURSES } from '../learn/courses'
 import { useState } from 'react'
 import { KITS } from '../data/kits'
+import { href } from '../lib/route'
 
 function Copy({ text }: { text: string }) {
   const [done, setDone] = useState(false)
@@ -29,12 +30,12 @@ export default function Home() {
           This page works the same way. Press <kbd>2</kbd> to start learning, <kbd>3</kbd> for every
           key, <kbd>?</kbd> for this site's own keys.
         </p>
-        <Copy text="git clone https://github.com/aiyu-ayaan/Linux-Config" />
+        <Copy text="git clone https://github.com/aiyu-ayaan/tty-desktop" />
         </div>
         <figure className="film">
           <video
-            src="./intro.mp4"
-            poster="./intro-poster.jpg"
+            src={`${import.meta.env.BASE_URL}intro.mp4`}
+            poster={`${import.meta.env.BASE_URL}intro-poster.jpg`}
             muted
             loop
             playsInline
@@ -62,7 +63,7 @@ export default function Home() {
               </ul>
               <Copy text={k.install} />
               <a className="more" href={k.doc}>
-                {k.doc.startsWith('#') ? 'Read the tutorial' : 'Read the kit notes'}
+                {k.doc.startsWith('/') ? 'Read the tutorial' : 'Read the kit notes'}
               </a>
             </div>
             <div className="kit-demo">{k.demo}</div>
@@ -80,7 +81,7 @@ export default function Home() {
         <ul className="home-courses">
           {COURSES.map((c) => (
             <li key={c.id}>
-              <a href={`#/learn/${c.id}`}>
+              <a href={href(`learn/${c.id}`)}>
                 <b>{c.title}</b> <span className="dim">{c.modules.length} modules</span>
               </a>
             </li>
@@ -89,7 +90,7 @@ export default function Home() {
       </section>
 
       <footer className="foot">
-        <a href="https://github.com/aiyu-ayaan/Linux-Config">aiyu-ayaan/Linux-Config</a>
+        <a href="https://github.com/aiyu-ayaan/tty-desktop">aiyu-ayaan/tty-desktop</a>
         <span className="dim">Linux Mint 22.3, GNOME 46 on X11</span>
       </footer>
     </>

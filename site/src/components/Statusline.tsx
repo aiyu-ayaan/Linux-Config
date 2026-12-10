@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { PAGES } from '../lib/route'
+import { PAGES, href } from '../lib/route'
 import { level, useProgress } from '../lib/progress'
 
 const TITLES: Record<string, string> = {
-  home: 'Linux-Config: the kits',
+  home: 'tty-desktop: the kits',
   learn: 'learn: Linux, Neovim, the desktop',
   keys: 'keys: every shortcut on one page',
 }
@@ -22,14 +22,14 @@ export default function Statusline({ page, onKeys }: { page: string; onKeys: () 
     <header className="bar">
       <nav className="bar-ws" aria-label="Pages">
         {PAGES.map((p) => (
-          <a key={p.path} href={`#/${p.path}`} aria-current={page === p.path ? 'page' : undefined}>
+          <a key={p.path} href={href(p.path)} aria-current={page === p.path ? 'page' : undefined}>
             {p.key}:{p.label}
           </a>
         ))}
       </nav>
       <span className="bar-title">{TITLES[page] ?? TITLES.home}</span>
       <span className="bar-right">
-        <a href="#/learn" title={`${lv.rank}, ${lv.into}/${lv.span} XP to the next level`}>
+        <a href={href('learn')} title={`${lv.rank}, ${lv.into}/${lv.span} XP to the next level`}>
           lv {lv.n} <b>{xp}xp</b>
         </a>
         {streak.days > 1 && <span title="Days in a row">{streak.days}d</span>}

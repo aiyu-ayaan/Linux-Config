@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { href } from '../lib/route'
 import { Vim } from './vim'
 import { VIM, starsFor } from './vimStages'
 import { ids } from './badges'
@@ -85,7 +86,7 @@ export default function VimGame({ stage, nav }: { stage: number; nav: Nav }) {
     <div className="play">
       <aside className="lesson">
         <p className="crumb">
-          <a href="#/learn">learn</a> / <a href={nav.back}>{nav.course}</a> / {nav.n + 1}
+          <a href={href('learn')}>learn</a> / <a href={nav.back}>{nav.course}</a> / {nav.n + 1}
         </p>
         <h1>{st.title}</h1>
         <p>{st.intro}</p>

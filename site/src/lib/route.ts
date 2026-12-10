@@ -8,25 +8,54 @@ export const PAGES = [
 
 export type Path = (typeof PAGES)[number]['path']
 
-// "#/learn/vim" -> ["learn", "vim"]
+const BASE = import.meta.env.BASE_URL
+
+// "/learn/vim/" -> ["learn", "vim"]; links from before the move to paths ("#/learn/vim") still work
 function parse(): string[] {
-  return location.hash.replace(/^#\/?/, '').split('/').filter(Boolean)
+  const p = location.hash.startsWith('#/') ? location.hash.slice(1) : location.pathname.slice(BASE.length - 1)
+  return p.split('/').filter(Boolean)
+}
+
+/** URL of a route, trailing slash like the prerendered pages: href('learn/linux') -> "/learn/linux/" */
+export const href = (path: string) => BASE + (path && path !== 'home' ? path + '/' : '')
+
+const listeners = new Set<() => void>()
+
+/** Move to a route without a reload. replace: for redirects, so Back skips them. */
+export function go(path: string, replace = false) {
+  history[replace ? 'replaceState' : 'pushState'](null, '', href(path))
+  listeners.forEach((f) => f())
 }
 
 export function useRoute(): string[] {
   const [parts, setParts] = useState(parse)
   useEffect(() => {
+    if (location.hash.startsWith('#/')) go(parse().join('/'), true)
     const on = () => {
       setParts(parse())
-      window.scrollTo(0, 0)
+      if (!location.hash) window.scrollTo(0, 0)
     }
-    addEventListener('hashchange', on)
-    return () => removeEventListener('hashchange', on)
+    listeners.add(on)
+    addEventListener('popstate', on)
+    // a child's redirect effect runs before this one, so catch a go() made before we subscribed
+    setParts((p) => (p.join('/') === parse().join('/') ? p : parse()))
+    return () => {
+      listeners.delete(on)
+      removeEventListener('popstate', on)
+    }
   }, [])
   return parts
 }
 
-export const go = (path: string) => (location.hash = '/' + path)
+/** Click handler for the whole app: same-site links change the route in place instead of reloading. */
+export function onLinkClick(e: MouseEvent) {
+  const a = (e.target as Element | null)?.closest?.('a')
+  if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target) return
+  const url = new URL(a.href, location.href)
+  if (url.origin !== location.origin || !url.pathname.startsWith(BASE) || a.getAttribute('href')?.startsWith('#')) return
+  e.preventDefault()
+  go(url.pathname.slice(BASE.length).replace(/\/$/, ''))
+}
 
 /** True when a key press belongs to a text field or a game, not to page navigation. */
 export function typingIn(e: KeyboardEvent): boolean {

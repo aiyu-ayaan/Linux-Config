@@ -29,7 +29,7 @@ export default function Keys() {
         </label>
         <nav className="keys-toc" aria-label="Groups">
           {GROUPS.map(([id, name]) => (
-            <a key={id} href="#/keys" onClick={(e) => (e.preventDefault(), document.getElementById(id)?.scrollIntoView())}>
+            <a key={id} href={`#${id}`} onClick={(e) => (e.preventDefault(), document.getElementById(id)?.scrollIntoView())}>
               {name}
             </a>
           ))}

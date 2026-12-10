@@ -15,7 +15,7 @@ export type Kit = {
   doc: string
 }
 
-const GH = 'https://github.com/aiyu-ayaan/Linux-Config/blob/master/'
+const GH = 'https://github.com/aiyu-ayaan/tty-desktop/blob/master/'
 
 export const KITS: Kit[] = [
   {
@@ -48,7 +48,7 @@ export const KITS: Kit[] = [
       'root-owned files save through a polkit dialog, no sudo',
     ],
     install: 'bash nvim/install.sh',
-    doc: '#/learn/neovim',
+    doc: '/learn/neovim/',
     demo: <NvimDemo />,
   },
   {
