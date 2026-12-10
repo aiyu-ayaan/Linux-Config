@@ -102,7 +102,7 @@ main { outline: none; min-height: calc(100vh - var(--bar)); }
 .film video { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--crust); border: 1px solid var(--s0); }
 .film figcaption { font-size: 14px; color: var(--ov); margin-top: 8px; }
 .hero h1 {
-  font-size: clamp(2.4rem, 4.2vw, 4rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.02;
+  font-size: clamp(2rem, 4.2vw, 4rem); font-weight: 800; text-wrap: balance; letter-spacing: -0.035em; line-height: 1.02;
   margin-bottom: 32px;
 }
 .hero h1::after {
@@ -112,6 +112,7 @@ main { outline: none; min-height: calc(100vh - var(--bar)); }
 @keyframes blink { 50% { opacity: 0; } }
 .lede { max-width: 62ch; font-size: 1.15rem; color: var(--sub); }
 .keys-hint { color: var(--sub); }
+@media (hover: none) and (pointer: coarse) { .keys-hint { display: none; } }
 
 .cmd {
   display: flex; max-width: 100%; width: fit-content; margin: 18px 0 8px;
