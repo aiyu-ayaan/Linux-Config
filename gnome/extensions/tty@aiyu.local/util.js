@@ -7,11 +7,7 @@ export function shortAppName(name) {
 }
 
 export function formatRate(bytesPerSec) {
-    if (bytesPerSec < 1024)
-        return `${Math.round(bytesPerSec)}B`;
-    if (bytesPerSec < 1024 * 1024)
-        return `${Math.round(bytesPerSec / 1024)}K`;
-    return `${(bytesPerSec / 1024 / 1024).toFixed(1)}M`;
+    return `${(bytesPerSec / 1024 / 1024).toFixed(2)} MB/s`;
 }
 
 // Nearest window whose centre lies in direction dx (-1 left, 1 right); off-axis distance costs double

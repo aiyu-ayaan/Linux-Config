@@ -359,7 +359,7 @@ class Stats {
             this._cpu.text = `cpu ${String(Math.round(pct * 100)).padStart(3)}%`;
             this._setLevel(this._cpu, pct);
             const dt = Math.max(0.1, now - last.now);
-            this._net.text = `↓${formatRate((rx - last.rx) / dt).padStart(4)} ↑${formatRate((tx - last.tx) / dt).padStart(4)}`;
+            this._net.text = `↓${formatRate((rx - last.rx) / dt).padStart(10)} ↑${formatRate((tx - last.tx) / dt).padStart(10)}`;
         } catch (e) {
             logError(e, 'tty: stats');
         }

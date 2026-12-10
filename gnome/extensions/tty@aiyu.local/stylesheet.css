@@ -27,7 +27,8 @@ stage,
 /* ---- statusline (top bar) --------------------------------------------------------- */
 #panel#panel { background-color: #11111b; font-size: 10pt; font-weight: 500; height: 28px;
   box-shadow: inset 0 -1px 0 #313244; }
-#panel .panel-button.panel-button { color: #cdd6f4; border-radius: 0; padding: 0 8px; box-shadow: none;
+#panel .panel-button.panel-button { color: #cdd6f4; border-radius: 0; padding: 0; box-shadow: none;
+  /* ButtonBox adds -natural-hpadding on top of CSS padding; use only this one */
   -natural-hpadding: 8px; -minimum-hpadding: 4px; transition-duration: 0ms; }
 #panel .panel-button.panel-button:hover { background-color: #1e1e2e; box-shadow: none; }
 #panel .panel-button.panel-button:active,
