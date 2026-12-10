@@ -166,6 +166,60 @@ export const VIM: VimStage[] = [
       { title: 'Quote them all', start: 'apple\nbanana\ncherry', target: '"apple",\n"banana",\n"cherry",', par: 14, solution: 'qaI"<Esc>A",<Esc>jq2@a', tip: 'End the macro on the next line so it chains.' },
     ],
   },
+  {
+    id: 'v9',
+    title: 'Brackets and counts',
+    intro: '% jumps between matching brackets, so d% deletes a whole call or block in one go. A number in front repeats almost anything: 3dd, 5j, d4w.',
+    keys: [
+      ['%', 'jump to the matching bracket'],
+      ['d%', 'delete up to and including the match'],
+      ['3dd', 'delete three lines'],
+      ['5j', 'five lines down'],
+      ['d4w', 'delete four words'],
+    ],
+    challenges: [
+      { title: 'Drop the call', start: 'call(a, b) + rest', target: 'call + rest', par: 4, solution: 'f(d%', tip: 'f( then d%.' },
+      { title: 'Three lines go', start: 'a\nx\nx\nx\nb', at: [1, 0], target: 'a\nb', par: 3, solution: '3dd', tip: 'A count before dd.' },
+      { title: 'Five down', start: 'ok\nok\nok\nok\nok\nbad\nok', target: 'ok\nok\nok\nok\nok\nok\nok', par: 7, solution: '5jcwok<Esc>', tip: '5j, then cw.' },
+      { title: 'Four words', start: 'one two three four five', target: 'five', par: 3, solution: 'd4w', tip: 'd4w.' },
+    ],
+  },
+  {
+    id: 'v10',
+    title: 'Case and characters',
+    intro: 'Small fixes without insert mode: r replaces one character, ~ flips case, gU and gu make a word or line upper or lower case.',
+    keys: [
+      ['r x', 'replace the character with x'],
+      ['~', 'flip case and move on; 5~ flips five'],
+      ['gUiw / guiw', 'word to upper / lower case'],
+      ['Vu / VU', 'line to lower / upper case'],
+    ],
+    challenges: [
+      { title: 'Caps lock was on', start: 'hELLO', target: 'Hello', par: 2, solution: '5~', tip: 'A count on ~.' },
+      { title: 'One loud word', start: 'make this loud', target: 'make THIS loud', par: 5, solution: 'wgUiw', tip: 'gU with a text object.' },
+      { title: 'Wrong animal', start: 'bat', target: 'cat', par: 2, solution: 'rc', tip: 'r and the new letter.' },
+      { title: 'Stop shouting', start: 'STOP SHOUTING', target: 'stop shouting', par: 2, solution: 'Vu', tip: 'Select the line, then u.' },
+    ],
+  },
+  {
+    id: 'v11',
+    title: 'Boss: real code',
+    intro: 'Everything together, on the kind of code you edit every day. Par is tight: find the shortest way you know.',
+    keys: [
+      [':%s/a/b/g', 'rename everywhere'],
+      ['ci"', 'change a string'],
+      ['dd', 'drop a line'],
+      ['f) i', 'insert before a bracket'],
+      [':%s/$/;/', 'add to the end of every line'],
+    ],
+    challenges: [
+      { title: 'Rename the variable', start: 'let count = 0\ncount = count + 1\nprint(count)', target: 'let total = 0\ntotal = total + 1\nprint(total)', par: 18, solution: ':%s/count/total/g<CR>', tip: 'Replace in the whole file.' },
+      { title: 'Typo in a string', start: 'print("helo")', target: 'print("hello")', par: 5, solution: 'flal<Esc>', tip: 'f to the l, then a.' },
+      { title: 'Remove the debug line', start: 'a = 1\nconsole.log(a)\nb = 2', target: 'a = 1\nb = 2', par: 3, solution: 'jdd', tip: 'j then dd.' },
+      { title: 'One more argument', start: 'f(x)', target: 'f(x, y)', par: 7, solution: 'f)i, y<Esc>', tip: 'f) then insert.' },
+      { title: 'Semicolons everywhere', start: 'a = 1\nb = 2\nc = 3', target: 'a = 1;\nb = 2;\nc = 3;', par: 10, solution: ':%s/$/;/<CR>', tip: '$ in a pattern is the end of the line.' },
+    ],
+  },
 ]
 
 /** stars for a solved challenge: par or better 3, within half again 2, else 1 */

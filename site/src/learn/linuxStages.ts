@@ -151,4 +151,58 @@ export const LINUX: LinuxStage[] = [
       { ask: 'Which kernel version is this?', hint: 'uname with -r.', answer: ['uname -r'], check: (s) => out(s).includes('7.0.0') },
     ],
   },
+  {
+    id: 'l8',
+    title: 'Variables and PATH',
+    intro: 'The shell keeps named values called variables. $NAME puts one into a command. PATH is the list of folders searched when you type a program name, which is why grep works without saying where grep lives.',
+    keys: [
+      ['echo $HOME', 'print a variable'],
+      ['NAME=value', 'set one for this shell (no spaces around =)'],
+      ['export NAME=value', 'set it for programs started from this shell too'],
+      ['env', 'every variable that is set'],
+      ['which grep', 'the file that runs when you type grep'],
+    ],
+    tasks: [
+      { ask: 'Print your home folder using its variable.', hint: 'echo and $HOME', answer: ['echo $HOME'], check: (s) => lastCmd(s).includes('$HOME') && out(s) === HOME },
+      { ask: 'Set a variable called GREETING to hello.', hint: 'GREETING=hello, no spaces.', answer: ['GREETING=hello'], check: (s) => s.vars.GREETING === 'hello' },
+      { ask: 'Print it.', hint: 'echo $GREETING', answer: ['echo $GREETING'], check: (s) => lastCmd(s).includes('$GREETING') && out(s).includes('hello') },
+      { ask: 'Show the folders the shell searches for programs.', hint: 'The variable is PATH.', answer: ['echo $PATH'], check: (s) => out(s) === s.vars.PATH },
+      { ask: 'Which file runs when you type grep?', hint: 'which grep', answer: ['which grep'], check: (s) => out(s) === '/usr/bin/grep' },
+      { ask: 'List every variable that is set.', hint: 'Three letters, short for environment.', answer: ['env'], check: (s) => /^env\b/.test(lastCmd(s)) && out(s).includes('PATH=') },
+    ],
+  },
+  {
+    id: 'l9',
+    title: 'Archives',
+    intro: 'tar packs a folder into one file, handy for backups and for sending a project somewhere. c creates, t lists, x extracts; z compresses with gzip and f names the file.',
+    keys: [
+      ['tar -czf out.tar.gz folder', 'pack folder into out.tar.gz'],
+      ['tar -tzf out.tar.gz', 'list what is inside'],
+      ['tar -xzf out.tar.gz', 'unpack it here'],
+    ],
+    tasks: [
+      { ask: 'Pack the notes folder into notes.tar.gz.', hint: 'tar -czf notes.tar.gz notes', answer: ['tar -czf notes.tar.gz notes'], check: (s) => text(s, '~/notes.tar.gz').startsWith('TAR') },
+      { ask: 'List what is inside it, without unpacking.', hint: 't is for list.', answer: ['tar -tzf notes.tar.gz'], check: (s) => out(s).includes('notes/todo.txt') },
+      { ask: 'Delete the notes folder.', hint: 'rm -r notes', answer: ['rm -r notes'], check: (s) => !s.get('~/notes') },
+      { ask: 'Get it back from the archive.', hint: 'x is for extract.', answer: ['tar -xzf notes.tar.gz'], check: (s) => isFile(s, '~/notes/todo.txt') },
+    ],
+  },
+  {
+    id: 'l10',
+    title: 'Boss: tidy the logs',
+    intro: 'No new commands. The logs folder needs cleaning, and everything you need is from earlier stages. Hints still work, at the usual star cost.',
+    keys: [
+      ['grep … > file', 'save matching lines'],
+      ['mkdir, mv', 'make a folder, move files into it'],
+      ['tar -czf', 'pack a folder'],
+      ['wc -l', 'count lines'],
+    ],
+    tasks: [
+      { ask: 'Go into the logs folder.', hint: 'cd logs', answer: ['cd logs'], check: (s) => s.cwd === HOME + '/logs' },
+      { ask: 'Save the ERROR lines from every .log file here into errors.txt.', hint: 'grep ERROR *.log > errors.txt', answer: ['grep ERROR *.log > errors.txt'], check: (s) => text(s, '~/logs/errors.txt').split('\n').filter((l) => l.includes('ERROR')).length === 3 },
+      { ask: 'Make a folder called old and move old.log into it.', hint: 'mkdir old, then mv old.log old', answer: ['mkdir old', 'mv old.log old'], check: (s) => isFile(s, '~/logs/old/old.log') && !s.get('~/logs/old.log') },
+      { ask: 'Pack old into old.tar.gz, then delete the old folder.', hint: 'tar -czf old.tar.gz old && rm -r old', answer: ['tar -czf old.tar.gz old && rm -r old'], check: (s) => text(s, '~/logs/old.tar.gz').startsWith('TAR') && !s.get('~/logs/old') },
+      { ask: 'How many lines does errors.txt have?', hint: 'wc -l errors.txt', answer: ['wc -l errors.txt'], check: (s) => /^wc\b/.test(lastCmd(s)) && out(s).trim() === '3' },
+    ],
+  },
 ]

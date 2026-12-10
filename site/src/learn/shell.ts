@@ -67,6 +67,7 @@ export class Shell {
   prev = HOME
   history: string[] = []
   procs = [...PS]
+  vars: Record<string, string> = { HOME, USER, SHELL: '/usr/bin/zsh', EDITOR: 'nvim', PATH: '/home/you/.local/bin:/usr/local/bin:/usr/bin:/bin' }
   /** what the last command line printed, for task checks */
   last: Result = { out: '', ok: true }
 
@@ -127,7 +128,7 @@ export class Shell {
     let input: string | null = null
     let res: Result = { out: '', ok: true }
     for (let i = 0; i < stages.length; i++) {
-      let words = tokenize(stages[i])
+      let words = tokenize(stages[i], this.vars)
       // > file and >> file
       let redirect: { path: string; append: boolean } | null = null
       const ri = words.findIndex((w) => w === '>' || w === '>>')
@@ -195,7 +196,29 @@ export class Shell {
 
     if (name.startsWith('./') || name.startsWith('/') && this.get(name)?.kind === 'file') return this.script(name)
 
+    // NAME=value on its own sets a shell variable
+    const assign = name.match(/^([A-Za-z_]\w*)=(.*)$/)
+    if (assign && !args.length) {
+      this.vars[assign[1]] = assign[2]
+      return ok()
+    }
+
     switch (name) {
+      case 'export':
+        for (const a of args) {
+          const m = a.match(/^([A-Za-z_]\w*)(?:=(.*))?$/)
+          if (!m) return fail(`export: not valid in this context: ${a}`)
+          if (m[2] !== undefined) this.vars[m[1]] = m[2]
+          else this.vars[m[1]] ??= ''
+        }
+        return ok()
+      case 'unset':
+        args.forEach((a) => delete this.vars[a])
+        return ok()
+      case 'env':
+        return ok(Object.entries(this.vars).map(([k, v]) => `${k}=${v}`).join('\n'))
+      case 'tar':
+        return this.tar(args)
       case 'pwd':
         return ok(this.cwd)
       case 'whoami':
@@ -460,7 +483,10 @@ export class Shell {
       case 'uname':
         return ok(flags.has('a') ? 'Linux tuf 7.0.0-44-generic #44-Ubuntu SMP x86_64 GNU/Linux' : flags.has('r') ? '7.0.0-44-generic' : 'Linux')
       case 'which':
-        return ok(plain.map((p) => (COMMANDS.includes(p) ? `/usr/bin/${p}` : `${p} not found`)).join('\n'))
+        if (!plain.length) return fail('which: missing command name')
+        return plain.every((p) => COMMANDS.includes(p))
+          ? ok(plain.map((p) => `/usr/bin/${p}`).join('\n'))
+          : fail(plain.map((p) => (COMMANDS.includes(p) ? `/usr/bin/${p}` : `${p} not found`)).join('\n'))
       case 'sudo':
         return fail(`${USER} is not in the sudoers file. This incident will be reported.\n(no root here: this shell is a sandbox)`)
       case 'man':
@@ -468,6 +494,47 @@ export class Shell {
         return ok(plain[0] && HELP[plain[0]] ? `${plain[0]}: ${HELP[plain[0]]}` : 'Commands here: ' + COMMANDS.join(' '))
     }
     return fail(`zsh: command not found: ${name}`)
+  }
+
+  /**
+   * tar with c (create), t (list) or x (extract), f and the archive name; z and v are accepted.
+   * shortcut: the archive is the folder tree as JSON inside a file, not a real tarball.
+   */
+  private tar(args: string[]): Result {
+    const spec = (args[0] ?? '').replace(/^-/, '')
+    const [archive, ...paths] = args.slice(1)
+    const mode = ['c', 't', 'x'].find((m) => spec.includes(m))
+    if (!mode || !spec.includes('f') || !archive) return { out: 'tar: use -czf out.tar.gz folder, -tzf file or -xzf file', ok: false }
+    if (mode === 'c') {
+      if (!paths.length) return { out: 'tar: Cowardly refusing to create an empty archive', ok: false }
+      const entries: Record<string, Node> = {}
+      for (const p of paths) {
+        const n = this.get(p)
+        if (!n) return { out: `tar: ${p}: Cannot stat: No such file or directory`, ok: false }
+        entries[p.replace(/\/$/, '')] = structuredClone(n)
+      }
+      const err = this.write(archive, TAR + JSON.stringify(entries), false)
+      return err ? { out: err, ok: false } : { out: '', ok: true }
+    }
+    const t = this.read(archive)
+    if (typeof t !== 'string') return { out: `tar: ${t.out}`, ok: false }
+    if (!t.startsWith(TAR)) return { out: `tar: ${archive}: not an archive`, ok: false }
+    const entries: Record<string, Node> = JSON.parse(t.slice(TAR.length))
+    if (mode === 't') {
+      const out: string[] = []
+      const walk = (p: string, n: Node) => {
+        out.push(p + (n.kind === 'dir' ? '/' : ''))
+        if (n.kind === 'dir') Object.entries(n.items).forEach(([k, v]) => walk(p + '/' + k, v))
+      }
+      Object.entries(entries).forEach(([k, v]) => walk(k, v))
+      return { out: out.join('\n'), ok: true }
+    }
+    for (const [p, n] of Object.entries(entries)) {
+      const [d, nm] = this.parent(p)
+      if (!d) return { out: `tar: ${p}: Cannot open: No such file or directory`, ok: false }
+      d.items[nm] = structuredClone(n)
+    }
+    return { out: '', ok: true }
   }
 
   private script(p: string): Result {
@@ -506,8 +573,11 @@ export const HELP: Record<string, string> = {
   ps: 'running processes',
   kill: 'stop a process by its PID',
   echo: 'print text; with > file it writes the file',
+  export: 'set a variable for this shell and the programs it starts: export NAME=value',
+  env: 'every variable that is set',
+  tar: 'pack folders into one file (-czf out.tar.gz folder), list it (-tzf) or unpack it (-xzf)',
 }
-const COMMANDS = ['pwd', 'ls', 'cd', 'tree', 'cat', 'head', 'tail', 'wc', 'grep', 'find', 'sort', 'uniq', 'echo', 'mkdir', 'touch', 'cp', 'mv', 'rm', 'rmdir', 'chmod', 'ps', 'kill', 'df', 'free', 'uname', 'whoami', 'hostname', 'date', 'history', 'which', 'man', 'clear']
+const COMMANDS = ['pwd', 'ls', 'cd', 'tree', 'cat', 'head', 'tail', 'wc', 'grep', 'find', 'sort', 'uniq', 'echo', 'mkdir', 'touch', 'cp', 'mv', 'rm', 'rmdir', 'chmod', 'ps', 'kill', 'df', 'free', 'uname', 'whoami', 'hostname', 'date', 'history', 'which', 'man', 'clear', 'env', 'export', 'unset', 'tar']
 export { COMMANDS }
 
 function modeString(n: Node) {
@@ -564,10 +634,17 @@ function splitOutside(line: string, sep: string): string[] {
 
 /** marks a word that had quotes, so it is not globbed or read as a redirect */
 const QUOTED = '\u0000'
+const TAR = 'TAR1\n'
 
 /** words, with quotes removed; > and >> become their own words */
-export function tokenize(s: string): string[] {
+export function tokenize(s: string, vars: Record<string, string> = {}): string[] {
   const out: string[] = []
+  // $NAME or ${NAME} at i; returns [value, last index used]
+  const expand = (i: number): [string, number] => {
+    const m = s.slice(i + 1).match(/^\{(\w+)\}|^([A-Za-z_]\w*)/)
+    if (!m) return ['$', i]
+    return [vars[m[1] ?? m[2]] ?? '', i + m[0].length]
+  }
   let cur = ''
   let q = ''
   let has = false
@@ -578,7 +655,12 @@ export function tokenize(s: string): string[] {
   }
   for (let i = 0; i < s.length; i++) {
     const c = s[i]
-    if (q) {
+    if (c === '$' && q !== "'") {
+      const [v, end] = expand(i)
+      cur += v
+      if (end > i) has ||= !!q
+      i = end
+    } else if (q) {
       if (c === q) q = ''
       else cur += c
     } else if (c === '"' || c === "'") {

@@ -114,3 +114,27 @@ describe('permissions and processes', () => {
     expect(s.get('made.txt')).toBeUndefined()
   })
 })
+
+describe('variables and archives', () => {
+  it('$VAR, ${VAR}, assignment, export, single quotes', () => {
+    const s = sh()
+    expect(s.run('echo $HOME').out).toBe(HOME)
+    s.run('GREETING=hello')
+    expect(s.run('echo "$GREETING, ${USER}"').out).toBe('hello, you')
+    expect(s.run("echo '$GREETING'").out).toBe('$GREETING')
+    s.run('export EDITOR=vim')
+    expect(s.run('env').out).toContain('EDITOR=vim')
+    expect(s.run('echo $NOPE.').out).toBe('.')
+    expect(s.run('which grep').out).toBe('/usr/bin/grep')
+    expect(s.run('which nothing').ok).toBe(false)
+  })
+  it('tar packs, lists and unpacks a folder', () => {
+    const s = sh()
+    s.run('tar -czf n.tar.gz notes')
+    expect(s.run('tar -tzf n.tar.gz').out).toContain('notes/todo.txt')
+    s.run('rm -r notes')
+    s.run('tar -xzf n.tar.gz')
+    expect(s.run('cat notes/todo.txt').out).toContain('buy coffee')
+    expect(s.run('tar -czf x.tar.gz nope').ok).toBe(false)
+  })
+})
