@@ -3,6 +3,9 @@
 VS Code keys on top of normal Vim editing. `Space` is the leader: press it and wait to see every
 `Space` menu (which-key). `Space f k` searches all key bindings.
 
+Learning Vim itself (moving, editing, find and replace, macros): the **Neovim** sections of
+[../shortcut.md](../shortcut.md), also on screen with `Super+/`. `:Tutor` is a built-in 30-minute lesson.
+
 GNOME Terminal keeps some keys for itself (`Ctrl+Shift+F/C/V/T/W`, `Ctrl+PageUp/Down`, `Alt+1..9`, `F11`)
 and sends `Ctrl+Shift+P` as `Ctrl+P`. Those VS Code actions have a `Space` version below.
 
