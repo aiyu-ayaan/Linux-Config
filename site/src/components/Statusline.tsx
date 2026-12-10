@@ -3,9 +3,9 @@ import { PAGES, href } from '../lib/route'
 import { level, useProgress } from '../lib/progress'
 
 const TITLES: Record<string, string> = {
-  home: 'tty-desktop: the kits',
-  learn: 'learn: Linux, Neovim, the desktop',
-  keys: 'keys: every shortcut on one page',
+  home: 'TTY Desktop: the kits',
+  learn: 'Learn: Linux, Neovim, the desktop',
+  keys: 'Keys: every shortcut on one page',
 }
 
 /** The tty top bar: workspace tabs on the left, focused title in the middle, readouts on the right. */

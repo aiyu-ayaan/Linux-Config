@@ -1,43 +1,43 @@
 /** Indexable pages. Plain data: vite.config.ts imports it to write one index.html per page, the sitemap and robots.txt. */
 export const SITE_URL = 'https://learn.aiyu.co.in/'
-export const SITE_NAME = 'tty-desktop'
+export const SITE_NAME = 'TTY Desktop'
 
 export type Meta = { path: string; title: string; description: string }
 
 export const ROUTES: Meta[] = [
   {
     path: '',
-    title: 'tty-desktop: a keyboard-driven Linux desktop in one repo',
+    title: 'TTY Desktop: a keyboard-driven Linux desktop in one repo',
     description:
       'A keyboard-driven Linux desktop in one repo: a terminal-style GNOME shell, zsh, Neovim with VS Code keys, and free courses to learn Linux and Vim by playing.',
   },
   {
     path: 'learn',
-    title: 'Learn Linux, Neovim and the desktop by playing | tty-desktop',
+    title: 'Learn Linux, Neovim and the desktop by playing | TTY Desktop',
     description:
       'Free interactive courses: practise shell commands in a safe pretend terminal, solve Vim puzzles in the browser, and learn the desktop keys. Earn XP as you go.',
   },
   {
     path: 'learn/linux',
-    title: 'Learn the Linux command line: interactive shell course | tty-desktop',
+    title: 'Learn the Linux command line: interactive shell course | TTY Desktop',
     description:
       'Learn the Linux shell from pwd to pipes, archives and processes, typing real commands into a pretend terminal in your browser. Nothing you type can hurt your computer.',
   },
   {
     path: 'learn/neovim',
-    title: 'Learn Vim and Neovim: lessons and in-browser puzzles | tty-desktop',
+    title: 'Learn Vim and Neovim: lessons and in-browser puzzles | TTY Desktop',
     description:
       'Learn Vim motions and a VS Code-style Neovim setup: short lessons with quizzes and Vim puzzles you solve in the page, from hjkl to macros and Git.',
   },
   {
     path: 'learn/desktop',
-    title: 'Learn the keyboard-driven GNOME desktop | tty-desktop',
+    title: 'Learn the keyboard-driven GNOME desktop | TTY Desktop',
     description:
       "Learn the tty GNOME desktop's keyboard shortcuts for windows, workspaces, launcher and clipboard, with a short quiz after each lesson.",
   },
   {
     path: 'keys',
-    title: 'Every keyboard shortcut: GNOME desktop and Neovim | tty-desktop',
+    title: 'Every keyboard shortcut: GNOME desktop and Neovim | TTY Desktop',
     description:
       'Every keyboard shortcut of the tty GNOME desktop and the Neovim kit on one searchable page: windows, workspaces, files, editing, LSP and Git.',
   },
