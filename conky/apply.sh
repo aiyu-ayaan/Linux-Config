@@ -9,10 +9,12 @@ sudo apt install -y conky-all fonts-montserrat
 
 FONT_DIR="$HOME/.local/share/fonts"
 mkdir -p "$FONT_DIR"
-if [[ ! -f "$FONT_DIR/Anurati-Regular.otf" ]]; then
-    echo "Downloading Anurati font..."
-    curl -fSL -o "$FONT_DIR/Anurati-Regular.otf" \
-        "https://raw.githubusercontent.com/truthstudentministries/jacobdstringfellow/master/fonts/Anurati-Regular.otf"
+if [[ ! -f "$FONT_DIR/Electroharmonix.otf" ]]; then
+    echo "Downloading Electroharmonix font..."
+    TMP_ZIP="$(mktemp --suffix=.zip)"
+    curl -fSL -o "$TMP_ZIP" "https://dl.dafont.com/dl/?f=electroharmonix"
+    unzip -o "$TMP_ZIP" -d "$FONT_DIR"
+    rm -f "$TMP_ZIP"
 fi
 fc-cache -f "$FONT_DIR"
 
