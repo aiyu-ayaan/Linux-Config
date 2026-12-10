@@ -3,9 +3,9 @@ import { PAGES } from '../lib/route'
 import { level, useProgress } from '../lib/progress'
 
 const TITLES: Record<string, string> = {
-  home: 'Linux-Config — the kits',
-  learn: 'learn — Linux and Vim, in stages',
-  nvim: 'nvim — the Neovim kit, start to finish',
+  home: 'Linux-Config: the kits',
+  learn: 'learn: Linux and Vim, in stages',
+  nvim: 'nvim: the Neovim kit, start to finish',
 }
 
 /** The tty top bar: workspace tabs on the left, focused title in the middle, readouts on the right. */

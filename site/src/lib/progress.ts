@@ -34,6 +34,8 @@ function save(next: Progress) {
   subs.forEach((f) => f())
 }
 
+export const getProgress = () => state
+
 export function useProgress(): Progress {
   return useSyncExternalStore(
     (f) => (subs.add(f), () => subs.delete(f)),
