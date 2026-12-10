@@ -17,6 +17,7 @@ Primary monitor of the current setup (GNOME 46 on X11, Linux Mint 22.3): compact
 | [`clipsnip/`](clipsnip/README.md) | Windows-style clipboard history (**Win+V**) and snipping (**Win+Shift+S**) for X11. Shortcut backends for GNOME, Cinnamon and Xfce. |
 | [`catppuccin/`](catppuccin/README.md) | Catppuccin Mocha theme for btop, bat and VS Code (fzf and the terminal are in the zsh kit). `catppuccin/apply.sh` installs it. |
 | [`gnome/`](gnome/README.md) | GNOME kit: dark theme, Papirus icons, cursor, title buttons, terminal-style shell (`tty`: Catppuccin Mocha monospace theme, statusline top bar, sudo-style polkit prompt, `Super+H/J/K/L` focus keys, `Super+/` shortcut sheet), GTK3/GTK4 Catppuccin styling, workspaces (`ws-add` / `ws-close`) with per-workspace app isolation (local extension `workspace-isolation`), top-bar sound menu (volume + output switcher) and brightness menu for the laptop panel and DDC/CI monitors (local extensions), tiling, apps open on the primary monitor (local extension `open-on-primary`), touchpad gestures (touchegg), power-profile switching and low-battery warnings, autostart entries. `gnome/apply.sh` reapplies it. |
+| [`nvim/`](nvim/README.md) | Neovim set up like the VS Code config: explorer on the right, tabs, terminal panel, Catppuccin Mocha, LSP completion for Java, Python, Rust, Go, React, Kotlin/Android, format on save, auto-save, pkexec save for root files. Keys in [`nvim/shortcuts.md`](nvim/shortcuts.md). `bash nvim/install.sh` (latest Neovim into `~/.local`). |
 | [`shortcut.md`](shortcut.md) | Every keyboard shortcut on the desktop. `Super+/` shows it on screen. |
 | [`perf/`](perf/README.md) | System performance (root): zram swap, earlyoom against out-of-memory freezes, 3 s GRUB menu, optional `mitigations=off`; notes on what is already maxed and on thermal throttling. `sudo bash perf/apply.sh`. |
 | [`docs/hybrid-gpu-monitors.md`](docs/hybrid-gpu-monitors.md) | Intel + NVIDIA laptop with external monitors: `prime-select nvidia` on X11 (and the Wayland udev alternative), login screen and new apps on the primary monitor. |
@@ -33,6 +34,9 @@ Primary monitor of the current setup (GNOME 46 on X11, Linux Mint 22.3): compact
 
     # Optional: desktop theme, icons and taskbar (Cinnamon)
     bash zsh/desktop/install-desktop.sh
+
+    # Neovim, VS Code-style (pkexec only for missing apt packages)
+    bash nvim/install.sh
 
     # Catppuccin theme for btop, bat, VS Code
     bash catppuccin/apply.sh
