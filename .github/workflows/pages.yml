@@ -4,7 +4,7 @@ name: site
 on:
   push:
     branches: [master]
-    paths: ['site/**', 'docs/images/**', 'nvim/*.md', '.github/workflows/pages.yml']
+    paths: ['site/**', 'docs/images/**', 'nvim/*.md', 'shortcut.md', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
