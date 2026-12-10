@@ -1,6 +1,6 @@
 {
   "uuid": "thermal-status@aiyu.local",
   "name": "Thermal Status",
-  "description": "Top-bar CPU/GPU temperature and both fan speeds (ASUS TUF: cpu_fan + gpu_fan).",
+  "description": "Top-bar CPU/GPU temperature, fan speed and power draw (ASUS TUF).",
   "shell-version": ["46"]
 }

@@ -14,6 +14,9 @@ const GPU_PCI = '/sys/bus/pci/devices/0000:01:00.0';
 // Optional root-written override for fan RPMs ("cpu=2400\ngpu=2600"), used when
 // the kernel's asus-wmi readout is missing or wrong on this model.
 const FAN_OVERRIDE = '/run/thermal-status/fans';
+// CPU package watts from RAPL ("cpu=18.35"), written by the same root helper (RAPL is root-only).
+const CPU_POWER = '/run/thermal-status/power';
+const BATTERY = '/sys/class/power_supply/BAT1';
 // power-profiles-daemon drives asus-wmi's platform_profile
 // (power-saver → quiet, balanced → balanced, performance → performance),
 // which is the same Silent / Balanced / Turbo fan mode as Fn+F5.
@@ -105,13 +108,16 @@ class ThermalIndicator extends PanelMenu.Button {
         this._cpuTempLabel = label();
         this._gpuTempLabel = label();
         this._fanLabel = label();
-        this._modeStyle = null;
+        this._powerLabel = label();
+        this._powerLabel.set_style('margin-left: 6px;');
+        this._gpuWatts = null;
         box.add_child(icon('thermal-temp-symbolic'));
         box.add_child(this._cpuTempLabel);
         box.add_child(new St.Label({text: '·', y_align: Clutter.ActorAlign.CENTER, opacity: 140, style: 'margin: 0 2px;'}));
         box.add_child(this._gpuTempLabel);
         box.add_child(icon('thermal-fan-symbolic', 'margin-left: 6px;'));
         box.add_child(this._fanLabel);
+        box.add_child(this._powerLabel);
         this.add_child(box);
 
         this._buildMenu();
@@ -159,6 +165,13 @@ class ThermalIndicator extends PanelMenu.Button {
         this._fanNote = new PopupMenu.PopupMenuItem('', {reactive: false});
         this._fanNote.label.set_style('font-size: 0.85em; opacity: 0.7;');
         this.menu.addMenuItem(this._fanNote);
+
+        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        section('Power');
+        this._powerRows = {cpu: row(), gpu: row(), total: row()};
+        this._powerRows.cpu.item.label.text = 'CPU package';
+        this._powerRows.gpu.item.label.text = 'GPU';
+        this._powerRows.total.item.label.text = 'Laptop';
 
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         section('Fan mode');
@@ -277,6 +290,7 @@ class ThermalIndicator extends PanelMenu.Button {
         // Don't wake the dGPU just to read its temperature.
         if (readText(`${GPU_PCI}/power/runtime_status`) !== 'active') {
             this._gpuTemp = null;
+            this._gpuWatts = 0; // suspended dGPU draws ~nothing
             this._gpuAsleep = true;
             return;
         }
@@ -286,16 +300,18 @@ class ThermalIndicator extends PanelMenu.Button {
         this._gpuBusy = true;
         try {
             const proc = Gio.Subprocess.new(
-                ['nvidia-smi', '--query-gpu=temperature.gpu', '--format=csv,noheader,nounits'],
+                ['nvidia-smi', '--query-gpu=temperature.gpu,power.draw', '--format=csv,noheader,nounits'],
                 Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE);
             proc.communicate_utf8_async(null, null, (p, res) => {
                 this._gpuBusy = false;
                 try {
                     const [, out] = p.communicate_utf8_finish(res);
-                    const n = parseInt(out, 10);
-                    this._gpuTemp = Number.isNaN(n) ? null : n;
+                    const [t, w] = out.split(',').map(v => parseFloat(v));
+                    this._gpuTemp = Number.isNaN(t) ? null : Math.round(t);
+                    this._gpuWatts = Number.isNaN(w) ? null : w;
                 } catch {
                     this._gpuTemp = null;
+                    this._gpuWatts = null;
                 }
             });
         } catch {
@@ -335,6 +351,17 @@ class ThermalIndicator extends PanelMenu.Button {
         this._fans = fans;
         this._showFan();
 
+        // On battery its discharge rate is the whole laptop's draw; on AC only CPU + GPU are measurable.
+        const cpuW = parseFloat(readText(CPU_POWER)?.split('=')[1] ?? '');
+        const cpuWatts = Number.isNaN(cpuW) ? null : cpuW;
+        const discharging = readText(`${BATTERY}/status`) === 'Discharging';
+        const amps = readInt(`${BATTERY}/current_now`), volts = readInt(`${BATTERY}/voltage_now`);
+        const batteryWatts = discharging && amps && volts ? amps * volts / 1e12 : null;
+        const partsWatts = cpuWatts === null ? null : cpuWatts + (this._gpuWatts ?? 0);
+        const watts = batteryWatts ?? partsWatts;
+        this._powerLabel.text = watts === null ? '' : `${Math.round(watts)}W`;
+        this._powerLabel.visible = watts !== null;
+
         if (!this.menu.isOpen)
             return;
 
@@ -353,6 +380,11 @@ class ThermalIndicator extends PanelMenu.Button {
         this._fanRows.cpu.value.text = rpmText(fans.cpu);
         this._fanRows.gpu.value.text = rpmText(fans.gpu);
         this._fanNote.label.text = `source: ${source}`;
+        const w = v => (v === null ? '—' : `${v.toFixed(1)} W`);
+        this._powerRows.cpu.value.text = w(cpuWatts);
+        this._powerRows.gpu.value.text = this._gpuAsleep ? 'suspended' : w(this._gpuWatts);
+        this._powerRows.total.value.text = batteryWatts !== null ? `${w(batteryWatts)} (battery)`
+            : partsWatts !== null ? `≥ ${w(partsWatts)} (on AC: CPU + GPU only)` : '—';
     }
 
     destroy() {

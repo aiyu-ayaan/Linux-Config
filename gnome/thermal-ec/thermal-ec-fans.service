@@ -1,9 +1,9 @@
 [Unit]
-Description=Fan RPM from ASUS EC for the thermal-status GNOME extension
+Description=Fan RPM (ASUS EC) and CPU watts (RAPL) for the thermal-status GNOME extension
 
 [Service]
 ExecStart=/usr/local/bin/thermal-ec-fans
-ExecStopPost=/bin/rm -f /run/thermal-status/fans
+ExecStopPost=/bin/rm -f /run/thermal-status/fans /run/thermal-status/power
 Restart=on-failure
 RestartSec=5
 

@@ -3,9 +3,13 @@
 # where asus-wmi's fan1_input always reads 0. Reads the EC read-only via ec_sys.
 # EC 0x66-0x67 = CPU fan, 0x68-0x69 = GPU fan: 16-bit little-endian tach period,
 # RPM = 2156220 / raw (found by diffing EC dumps in Turbo vs Silent).
+# Also writes CPU package watts from Intel RAPL, which only root may read.
 set -eu
 IO=/sys/kernel/debug/ec/ec0/io
 OUT=/run/thermal-status/fans
+POWER=/run/thermal-status/power
+RAPL=/sys/class/powercap/intel-rapl:0/energy_uj
+last_e=; last_t=
 [ -r "$IO" ] || modprobe ec_sys
 mkdir -p "${OUT%/*}"
 while :; do
@@ -14,5 +18,15 @@ while :; do
     rpm() { if [ "$1" -eq 0 ] || [ "$1" -eq 65535 ]; then echo 0; else echo $((2156220 / $1)); fi; }
     printf 'cpu=%s\ngpu=%s\n' "$(rpm "$1")" "$(rpm "$2")" > "$OUT.tmp"
     mv "$OUT.tmp" "$OUT"
+    if [ -r "$RAPL" ]; then
+        e=$(cat "$RAPL"); t=$(date +%s%N)
+        # µJ over ns -> centiwatts; skip the sample where the counter wraps
+        if [ -n "$last_e" ] && [ "$e" -ge "$last_e" ]; then
+            cw=$(( (e - last_e) * 100 / ((t - last_t) / 1000) ))
+            printf 'cpu=%d.%02d\n' $((cw / 100)) $((cw % 100)) > "$POWER.tmp"
+            mv "$POWER.tmp" "$POWER"
+        fi
+        last_e=$e; last_t=$t
+    fi
     sleep 2
 done
