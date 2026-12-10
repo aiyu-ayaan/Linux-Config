@@ -302,7 +302,7 @@ class Media {
     }
 }
 
-// cpu 12%  mem 6.1G  ↓2K ↑0K from /proc every 2 s. Click opens the configured monitor (btop).
+// cpu 12%  mem 6.1G  ↓0.00 ↑0.01 MB/s from /proc every 2 s. Click opens the configured monitor (btop).
 class Stats {
     constructor(settings) {
         this._settings = settings;
@@ -356,10 +356,10 @@ class Stats {
             if (!last)
                 return;
             const pct = (busy - last.busy) / Math.max(1, total - last.total);
-            this._cpu.text = `cpu ${String(Math.round(pct * 100)).padStart(3)}%`;
+            this._cpu.text = `cpu ${String(Math.round(pct * 100)).padStart(2)}%`;
             this._setLevel(this._cpu, pct);
             const dt = Math.max(0.1, now - last.now);
-            this._net.text = `↓${formatRate((rx - last.rx) / dt).padStart(10)} ↑${formatRate((tx - last.tx) / dt).padStart(10)}`;
+            this._net.text = `↓${formatRate((rx - last.rx) / dt)} ↑${formatRate((tx - last.tx) / dt)} MB/s`;
         } catch (e) {
             logError(e, 'tty: stats');
         }

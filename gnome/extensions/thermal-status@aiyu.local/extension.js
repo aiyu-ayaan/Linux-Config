@@ -83,7 +83,7 @@ function listChannels(hwmon, prefix) {
 }
 
 const fmtTemp = c => (c === null ? '—' : `${Math.round(c)}°`);
-const fmtRpm = r => (r === null ? '—' : `${r}`);
+const fmtRpm = r => `${(r / 1000).toFixed(1)}k`;
 
 const ThermalIndicator = GObject.registerClass(
 class ThermalIndicator extends PanelMenu.Button {
@@ -105,14 +105,13 @@ class ThermalIndicator extends PanelMenu.Button {
         this._cpuTempLabel = label();
         this._gpuTempLabel = label();
         this._fanLabel = label();
+        this._modeStyle = null;
         box.add_child(icon('thermal-temp-symbolic'));
         box.add_child(this._cpuTempLabel);
-        box.add_child(new St.Label({text: '·', y_align: Clutter.ActorAlign.CENTER, opacity: 140, style: 'margin: 0 5px;'}));
+        box.add_child(new St.Label({text: '·', y_align: Clutter.ActorAlign.CENTER, opacity: 140, style: 'margin: 0 2px;'}));
         box.add_child(this._gpuTempLabel);
-        box.add_child(icon('thermal-fan-symbolic', 'margin-left: 8px;'));
+        box.add_child(icon('thermal-fan-symbolic', 'margin-left: 6px;'));
         box.add_child(this._fanLabel);
-        this._modeLabel = new St.Label({y_align: Clutter.ActorAlign.CENTER});
-        box.add_child(this._modeLabel);
         this.add_child(box);
 
         this._buildMenu();
@@ -191,10 +190,19 @@ class ThermalIndicator extends PanelMenu.Button {
     _syncMode() {
         const active = this._ppd?.get_cached_property('ActiveProfile')?.unpack() ?? null;
         const mode = MODES.find(m => m.profile === active);
-        this._modeLabel.text = mode ? ` ${mode.name}` : '';
-        this._modeLabel.set_style(mode?.style ?? null);
+        // The mode is shown as the fan label's colour; its name only when there is no RPM.
+        this._mode = mode;
+        this._fanLabel.set_style(mode?.style ?? null);
+        this._showFan();
         for (const [profile, item] of this._modeItems)
             item.setOrnament(profile === active ? PopupMenu.Ornament.DOT : PopupMenu.Ornament.NONE);
+    }
+
+    // Fastest fan as "5.6k" (both are in the menu). asus-wmi on this TUF always reads 0,
+    // so with no real RPM fall back to the Silent / Balanced / Turbo name.
+    _showFan() {
+        const top = Math.max(this._fans?.cpu ?? 0, this._fans?.gpu ?? 0);
+        this._fanLabel.text = top > 0 ? fmtRpm(top) : (this._mode?.name ?? '');
     }
 
     _setMode(profile) {
@@ -324,11 +332,8 @@ class ThermalIndicator extends PanelMenu.Button {
         this._colorize(this._gpuTempLabel, gpu);
 
         const {fans, source} = this._readFans();
-        // asus-wmi on this TUF always reads 0, so only show RPM when it is real;
-        // otherwise the fan icon labels the Silent / Balanced / Turbo mode.
-        const rpms = [fans.cpu, fans.gpu].filter(r => r);
-        this._fanLabel.text = rpms.length ? `${rpms.map(fmtRpm).join('/')} ` : '';
-        this._fanLabel.visible = rpms.length > 0;
+        this._fans = fans;
+        this._showFan();
 
         if (!this.menu.isOpen)
             return;

@@ -6,9 +6,9 @@ import {formatRate, parseShortcuts, pickDirectional, shortAppName} from './util.
 assert.equal(shortAppName('Google Chrome'), 'chrome');
 assert.equal(shortAppName('Visual Studio Code'), 'code');
 assert.equal(shortAppName(null), '?');
-assert.equal(formatRate(2048), '0.00 MB/s');
-assert.equal(formatRate(20 * 1024), '0.02 MB/s');
-assert.equal(formatRate(3.5 * 1024 * 1024), '3.50 MB/s');
+assert.equal(formatRate(2048), '0.00');
+assert.equal(formatRate(20 * 1024), '0.02');
+assert.equal(formatRate(3.5 * 1024 * 1024), '3.50');
 
 const cur = {x: 500, y: 500};
 const left = {x: 100, y: 500}, right = {x: 900, y: 520}, farRightAbove = {x: 700, y: 100};

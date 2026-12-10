@@ -60,7 +60,7 @@ stage,
 .tty-stats:hover { background-color: #1e1e2e; }
 .tty-stats { color: #a6adc8; padding: 0 10px; border-radius: 0;
   border-left: 1px solid #313244; border-right: 1px solid #313244; }
-.tty-stats StBoxLayout { spacing: 12px; }
+.tty-stats StBoxLayout { spacing: 8px; }
 .tty-stats .tty-warn { color: #f9e2af; }
 .tty-stats .tty-crit { color: #f38ba8; font-weight: 700; }
 .tty-net { color: #89dceb; }
