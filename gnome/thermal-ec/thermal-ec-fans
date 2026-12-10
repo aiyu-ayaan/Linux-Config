@@ -1,0 +1,18 @@
+#!/bin/sh
+# Writes real fan RPMs for the thermal-status extension on ASUS TUF FX506LH,
+# where asus-wmi's fan1_input always reads 0. Reads the EC read-only via ec_sys.
+# EC 0x66-0x67 = CPU fan, 0x68-0x69 = GPU fan: 16-bit little-endian tach period,
+# RPM = 2156220 / raw (found by diffing EC dumps in Turbo vs Silent).
+set -eu
+IO=/sys/kernel/debug/ec/ec0/io
+OUT=/run/thermal-status/fans
+[ -r "$IO" ] || modprobe ec_sys
+mkdir -p "${OUT%/*}"
+while :; do
+    # od prints the 4 bytes at 0x66 as two little-endian u16 values
+    set -- $(od -An -tu2 -j 0x66 -N 4 --endian=little "$IO")
+    rpm() { if [ "$1" -eq 0 ] || [ "$1" -eq 65535 ]; then echo 0; else echo $((2156220 / $1)); fi; }
+    printf 'cpu=%s\ngpu=%s\n' "$(rpm "$1")" "$(rpm "$2")" > "$OUT.tmp"
+    mv "$OUT.tmp" "$OUT"
+    sleep 2
+done

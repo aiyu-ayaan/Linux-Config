@@ -94,9 +94,11 @@ class ThermalIndicator extends PanelMenu.Button {
         this._gpuBusy = false;
 
         const box = new St.BoxLayout({style_class: 'panel-status-menu-box'});
-        const icon = name => new St.Icon({
+        const icon = (name, style = null) => new St.Icon({
             gicon: Gio.icon_new_for_string(`${ext.path}/icons/${name}.svg`),
             style_class: 'system-status-icon',
+            y_align: Clutter.ActorAlign.CENTER,
+            style,
         });
         const label = () => new St.Label({y_align: Clutter.ActorAlign.CENTER});
 
@@ -105,9 +107,9 @@ class ThermalIndicator extends PanelMenu.Button {
         this._fanLabel = label();
         box.add_child(icon('thermal-temp-symbolic'));
         box.add_child(this._cpuTempLabel);
-        box.add_child(new St.Label({text: ' · ', y_align: Clutter.ActorAlign.CENTER, opacity: 140}));
+        box.add_child(new St.Label({text: '·', y_align: Clutter.ActorAlign.CENTER, opacity: 140, style: 'margin: 0 5px;'}));
         box.add_child(this._gpuTempLabel);
-        box.add_child(icon('thermal-fan-symbolic'));
+        box.add_child(icon('thermal-fan-symbolic', 'margin-left: 8px;'));
         box.add_child(this._fanLabel);
         this._modeLabel = new St.Label({y_align: Clutter.ActorAlign.CENTER});
         box.add_child(this._modeLabel);
@@ -322,7 +324,11 @@ class ThermalIndicator extends PanelMenu.Button {
         this._colorize(this._gpuTempLabel, gpu);
 
         const {fans, source} = this._readFans();
-        this._fanLabel.text = ` ${fmtRpm(fans.cpu)} | ${fmtRpm(fans.gpu)}`;
+        // asus-wmi on this TUF always reads 0, so only show RPM when it is real;
+        // otherwise the fan icon labels the Silent / Balanced / Turbo mode.
+        const rpms = [fans.cpu, fans.gpu].filter(r => r);
+        this._fanLabel.text = rpms.length ? `${rpms.map(fmtRpm).join('/')} ` : '';
+        this._fanLabel.visible = rpms.length > 0;
 
         if (!this.menu.isOpen)
             return;
