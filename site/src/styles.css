@@ -345,3 +345,36 @@ main { outline: none; min-height: calc(100vh - var(--bar)); }
 .clear-badges { list-style: none; padding: 10px 12px; margin: 0 0 18px; border: 1px solid var(--mauve); font-size: 13px; color: var(--sub); }
 .clear-badges b { color: var(--mauve); margin-right: 8px; }
 .clear-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* ── nvim tutorial ──────────────────────────────────── */
+.tut { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 56px; }
+.toc { position: sticky; top: calc(var(--bar) + 32px); align-self: start; font: 14px/1.5 var(--mono); }
+.toc ol { padding-left: 1.8em; margin: 0; color: var(--ov); }
+.toc li { padding: 4px 0; }
+.toc a { color: var(--sub); text-decoration: none; }
+.toc a:hover { color: var(--mauve); }
+@media (max-width: 900px) { .tut { grid-template-columns: 1fr; gap: 24px; } .toc { position: static; } }
+.tut-body { max-width: 76ch; }
+.tut-body h1 { font-size: clamp(2.1rem, 4.4vw, 3.2rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 20px; }
+.tut-body section { padding-top: 48px; scroll-margin-top: calc(var(--bar) + 8px); }
+.tut-body h2 { font-size: 1.6rem; margin-bottom: 14px; }
+.tut-body h3 { font-size: 1.05rem; margin: 28px 0 8px; color: var(--sub); }
+.tut-body ol, .tut-body ul { padding-left: 1.4em; }
+.tut-body li { margin-bottom: 6px; }
+.tut-body .nv { margin: 20px 0; }
+.block { background: var(--crust); border-left: 3px solid var(--green); padding: 10px 16px; margin: 0 0 1em; font-size: 15px; }
+.callout { border: 1px solid var(--s1); padding: 12px 16px; background: var(--mantle); }
+.modes { display: grid; gap: 10px; margin: 0 0 1em; }
+.modes div { display: grid; grid-template-columns: 6em 1fr; gap: 12px; }
+.modes dt { font-family: var(--mono); color: var(--mauve); }
+.modes dd { margin: 0; color: var(--sub); }
+.steps li::marker { color: var(--mauve); font-family: var(--mono); }
+.ref { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0 16px; }
+.ref th { text-align: left; font: 600 12px var(--mono); color: var(--ov); padding: 6px 12px 6px 0; border-bottom: 1px solid var(--s1); }
+.ref td { padding: 7px 12px 7px 0; border-bottom: 1px solid var(--s0); vertical-align: top; color: var(--sub); }
+.ref td:first-child { white-space: nowrap; color: var(--text); }
+@media (max-width: 600px) { .ref td:first-child { white-space: normal; } }
+.filter { display: flex; align-items: center; gap: 12px; margin: 16px 0 8px; font-family: var(--mono); font-size: 14px; position: sticky; top: var(--bar); background: var(--base); padding: 8px 0; z-index: 1; }
+.filter span:first-child { color: var(--mauve); }
+.filter input { flex: 1; max-width: 360px; background: var(--crust); border: 1px solid var(--s1); color: var(--text); font: inherit; padding: 6px 10px; }
+.filter input:focus { outline: none; border-color: var(--mauve); }
