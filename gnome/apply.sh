@@ -7,7 +7,7 @@ gs() { gsettings set "$@" || echo "skipped: $*"; }
 
 # Helper scripts (Super+Ctrl+N / Super+Ctrl+W / Super+D)
 mkdir -p ~/.local/bin
-install -m755 "$here"/bin/ws-add "$here"/bin/ws-close "$here"/bin/toggle-desktop ~/.local/bin/
+install -m755 "$here"/bin/ws-add "$here"/bin/ws-close "$here"/bin/toggle-desktop "$here"/bin/palette ~/.local/bin/
 
 # Look
 gs org.gnome.desktop.interface color-scheme prefer-dark
@@ -112,10 +112,11 @@ add_key ws-close 'Close last workspace'  "$HOME/.local/bin/ws-close" '<Super><Co
 add_key toggle-desktop 'Show desktop (minimise)' "$HOME/.local/bin/toggle-desktop" '<Super>d'
 add_key terminal 'Terminal' 'gnome-terminal' '<Super>Return'
 add_key browser 'Web browser' "sh -c 'gtk-launch \"\$(xdg-settings get default-web-browser)\"'" '<Super>b'
-# Rofi app launcher (Catppuccin theme in catppuccin/rofi/): Super+Space. Install: sudo apt install rofi
+# Rofi command palette (Catppuccin theme in catppuccin/rofi/): windows, apps, commands and shortcut.md
+# on Super+Space and Alt+Space. Install: sudo apt install rofi
 if command -v rofi >/dev/null; then
-  add_key rofi-drun 'App launcher (rofi)' 'rofi -show drun' '<Super>space'
-  add_key rofi-drun-alt 'App launcher (rofi)' 'rofi -show drun' '<Alt>space'
+  add_key rofi-drun 'Command palette (rofi)' "$HOME/.local/bin/palette" '<Super>space'
+  add_key rofi-drun-alt 'Command palette (rofi)' "$HOME/.local/bin/palette" '<Alt>space'
   gs org.gnome.desktop.wm.keybindings switch-input-source "['XF86Keyboard']"   # Super+Space belongs to rofi
   gs org.gnome.desktop.wm.keybindings switch-input-source-backward "['<Shift>XF86Keyboard']"
 fi

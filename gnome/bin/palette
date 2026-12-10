@@ -1,0 +1,15 @@
+#!/bin/sh
+# Command palette (Super+Space / Alt+Space): open windows, apps, commands and every shortcut
+# from shortcut.md in one rofi prompt. rofi runs this same script as the
+# "shortcuts" mode; picking a shortcut row just closes (it is a reference).
+sheet=${TTY_SHORTCUTS:-$HOME/.local/share/gnome-shell/extensions/tty@aiyu.local/shortcut.md}
+if [ -n "${ROFI_RETV:-}" ]; then
+    [ "$ROFI_RETV" = 0 ] || exit 0
+    # "| `Super+Q` / `Alt+F4` | Close window | note |" -> "Super+Q / Alt+F4   Close window"
+    awk -F' [|] ' '/^\| / && !/^\| Keys/ && !/^\|---/ {
+        keys = substr($1, 3); gsub(/`/, "", keys); act = $2; gsub(/`/, "", act)
+        printf "%-34s %s\n", keys, act }' "$sheet"
+    exit 0
+fi
+exec rofi -show combi -modes "combi,shortcuts:$0" \
+    -combi-modes "window,drun,run,shortcuts" -display-combi '>'
